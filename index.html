@@ -243,7 +243,7 @@ ul.advice li{display:grid;grid-template-columns:4.3em 1fr;gap:10px;align-items:s
 .mview{gap:12px}
 .mview .mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mview .mstats .v{font-size:21px;white-space:nowrap}
-.gauge.main svg{max-width:285px}
+.gauge.main svg{max-width:270px}
 .gauge.sub svg{max-width:175px}
 .mview .mstate{text-align:center;font-size:19px;min-height:1.4em;margin-top:-8px}
 .mview .mstate:not(.g-ok):not(.g-fast):not(.g-slow){font-size:14px;font-weight:500;color:var(--muted)}
@@ -260,6 +260,15 @@ ul.advice li{display:grid;grid-template-columns:4.3em 1fr;gap:10px;align-items:s
 .meta>summary .more::after{content:' ▾'}
 .meta[open]>summary .more::after{content:' ▴'}
 .mset .mtgt{margin-top:4px}
+/* 到着予想は常に表示。次に向かう地点の行を大きく */
+.meta-main .k{font-size:14px}
+.meta-main tbody tr.next th{font-weight:700;font-size:14px}
+.meta-main tbody tr.next td b{font-size:20px}
+.meta-main tbody tr.next td{font-size:14px}
+.meta-main tbody tr.next{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.mlap{flex-direction:row;align-items:baseline;justify-content:center;gap:8px}
+.mlap .last{font-size:14px} .mlap .last b{font-size:18px}
+.mlap .all{display:none}
 .gauge{position:relative}
 .gauge svg{display:block;width:100%;margin:0 auto;height:auto;overflow:visible}
 .gauge .trk{fill:none;stroke:var(--line);stroke-width:14}
@@ -316,18 +325,13 @@ canvas#mPrev{height:170px}
     <div class="gauge main" id="gPace" role="img" aria-label="1kmあたりのペースのメーター"></div>
     <div class="gstate mstate" id="mState" role="status" aria-live="polite"></div>
     <div class="mkey"><span><i></i>目標の範囲 <b id="mBand"></b></span><span><i class="a"></i>平均</span></div>
-    <div class="msub">
-      <div class="gauge sub" id="gSpd" role="img" aria-label="時速のメーター"></div>
-      <div class="mside">
-        <div class="laps" id="mLap" hidden></div>
-        <div class="mnext" id="mNext" hidden></div>
-      </div>
-    </div>
-    <details class="meta" id="mEta" hidden>
-      <summary><span class="k">関門とゴールの到着予想</span><span class="more">すべて見る</span></summary>
+    <div class="laps mlap" id="mLap" hidden></div>
+    <section class="meta meta-main" id="mEta" hidden aria-label="関門とゴールの到着予想">
+      <div class="k">関門とゴールの到着予想</div>
       <div class="gsrc" id="mEtaHead"></div>
       <table><thead><tr><th>地点</th><td>到着時刻</td><td>号砲から</td><td>制限まで</td></tr></thead><tbody id="mEtaBody"></tbody></table>
-    </details>
+    </section>
+    <div hidden><div class="gauge sub" id="gSpd" aria-hidden="true"></div><div class="mnext" id="mNext" hidden></div></div>
     <details class="meta mset" id="mSet">
       <summary><span class="k">目標ペースと設定</span><span class="more" id="mSetSum"></span></summary>
       <div class="mtgt"><span>目標 <b id="mTarget">--'--"</b>/km <small id="mTargetKmh"></small></span>
@@ -663,7 +667,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render()}
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v14';   // sw.js の VERSION と合わせる
+const APP_VERSION='v15';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -1781,7 +1785,7 @@ function renderEta(){
     if(km>=c.km)return `<tr class="done"><th>${cpName(c)}</th><td colspan="3">✓ 通過</td></tr>`;
     if(pace==null)return `<tr><th>${cpName(c)}</th><td>—</td><td>—</td><td>${c.sec!=null?fmtMS(c.sec)+' 以内':''}</td></tr>`;
     const rest=(c.km-km)*pace, eta=wall+rest, mg=c.sec!=null?c.sec-eta:null, cls=mg==null?'':mg<0?'late':mg<120?'warn':'ok';
-    return `<tr><th>${cpName(c)}<small>あと${kmLabel(Math.round((c.km-km)*10)/10)}km</small></th><td><b>${hhmm(now+rest*1000)}</b></td><td>${fmtMS(eta)}</td><td class="${cls}">${mg==null?'—':mg>=0?fmtGap(mg)+'前':fmtGap(mg)+'遅れ'}</td></tr>`}).join('');
+    return `<tr${c===nx?' class="next"':''}><th>${cpName(c)}<small>あと${kmLabel(Math.round((c.km-km)*10)/10)}km</small></th><td><b>${hhmm(now+rest*1000)}</b></td><td>${fmtMS(eta)}</td><td class="${cls}">${mg==null?'—':mg>=0?fmtGap(mg)+'前':fmtGap(mg)+'遅れ'}</td></tr>`}).join('');
 }
 function renderCP(){
   const box=$('cpBox');if(!box||ART)return;
