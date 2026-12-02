@@ -307,115 +307,227 @@ canvas#mPrev{height:170px}
 .ai{display:flex;flex-direction:column;gap:8px}
 .ai button{padding:12px;font-size:14px}
 .aiout{font-size:14px;line-height:1.7;white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px} .s-part{color:var(--warn);font-weight:600} .s-miss{color:var(--muted)}
+/* ---- v17：今日・走行中・メニュー・振り返り ---- */
+:root{--c-ok:#2f7fc1;--c-slow:#e9a25a;--c-vslow:#9c4a12;--chip:#e3f3ec;--chip-fg:#0b6b51;--soft:#9fd8c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-ok:#5aa6e6;--c-slow:#f0b878;--c-vslow:#e07b3a;--chip:#1d3a30;--chip-fg:#7fe0bd;--soft:#3c7f68}}
+:root[data-theme="dark"]{--c-ok:#5aa6e6;--c-slow:#f0b878;--c-vslow:#e07b3a;--chip:#1d3a30;--chip-fg:#7fe0bd;--soft:#3c7f68}
+/* 走行中の画面は、いつでも暗い配色 */
+body.vm{--bg:#0f1714;--surface:#16231e;--fg:#e8f0ec;--muted:#9ab0a7;--line:#26352f;--accent:#2fd3a0;--accent-fg:#06231a;--warn:#fb923c;--track:#2fd3a0;--slow:#60a5fa;--soft:#3c7f68;color-scheme:dark}
+body.vm .meter{border-color:transparent}
+/* 今日 */
+.thead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-top:-8px}
+.tcount b{font-family:var(--mono);font-size:22px;color:var(--fg);margin:0 2px}
+.tcard{background:var(--surface);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(19,32,27,.06);border:1px solid var(--line)}
+.tchip{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--chip-fg);white-space:nowrap}
+.chip.k-rp,.chip.k-fast{background:var(--accent);color:var(--accent-fg)}
+.chip.k-long,.chip.k-race{background:var(--fg);color:var(--bg)}
+.chip.k-gym{background:#ede7f6;color:#4b3a78}
+.chip.k-rest,.chip.k-rec{background:var(--bg);color:var(--muted)}
+.bigstart.quiet{background:transparent;color:var(--muted);border:1px dashed var(--line);height:52px;font-size:15px}
+.bigstart.quiet::before{background:var(--line)}
+.tkm{display:flex;align-items:baseline;gap:6px}
+.tkm b{font-family:var(--mono);font-size:56px;font-weight:700;letter-spacing:-2px;line-height:1}
+.tkm span{font-size:18px;font-weight:600}
+.trest{font-size:24px;font-weight:700}
+.tdet{font-size:14px;line-height:1.6;color:var(--muted)}
+.sbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:3px}
+.sbar i{display:block;background:var(--soft)}
+.sbar i.k-rp,.sbar i.k-fast{background:var(--accent)}
+.sbar i.k-jog{background:var(--line)}
+.slines{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.slines b{font-weight:700} .slines b.k-rp,.slines b.k-fast{color:var(--accent)}
+.slines span{color:var(--muted)}
+.tvoice{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55}
+.tvoice svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tdone{font-size:14px;font-weight:700;color:var(--accent)}
+.tnext{font-size:13px;color:var(--muted)}
+.tlbl{font-size:13px;font-weight:700;padding:0 4px 6px}
+.tdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.tday .w{font-size:11px;color:var(--muted)} .tday .km{font-family:var(--mono);font-size:13px;font-weight:700} .tday .mk{font-size:10px;font-weight:700;color:var(--accent);min-height:1.3em}
+.tday.rest{background:transparent;border-style:dashed}
+.tday.rest .km{color:var(--muted);font-family:var(--sans);font-weight:500}
+.tday.now{background:var(--accent);border-color:var(--accent)}
+.tday.now .w,.tday.now .km,.tday.now .mk{color:var(--accent-fg)}
+.tsum{font-size:12px;color:var(--muted);padding:6px 4px 0}
+.tsum b{font-family:var(--mono);color:var(--fg)}
+.tcoach{font-size:13px;line-height:1.6;background:var(--chip);color:var(--fg);border-radius:14px;padding:12px 14px}
+.tcoach b{font-family:var(--mono)}
+.tstart{display:flex;flex-direction:column;gap:8px}
+.bigstart{position:relative;overflow:hidden;isolation:isolate;height:60px;border-radius:18px;background:var(--accent);color:var(--accent-fg);border:0;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.bigstart svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bigstart::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.22);transform:scaleX(0);transform-origin:left;z-index:-1}
+.bigstart.holding::before{transform:scaleX(1);transition:transform .8s linear}
+@media (prefers-reduced-motion:reduce){.bigstart.holding::before{transition:none}}
+.tsub{font-size:12px;color:var(--muted);text-align:center}
+/* 走行中：横スワイプのページ */
+.pager{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.pdots{display:flex;justify-content:center;gap:8px;padding:4px 0}
+.pdots i{width:8px;height:8px;border-radius:999px;background:var(--line);transition:width .2s}
+.pdots i.on{width:22px;background:var(--fg)}
+.segchip{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--fg)}
+.segchip.k-rp,.segchip.k-fast{background:var(--accent);color:var(--accent-fg)}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pkm{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.sglist{display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:14px;padding:14px}
+.sgi{display:flex;flex-direction:column;gap:5px}
+.sgi .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.sgi .h b.k-rp,.sgi .h b.k-fast{color:var(--accent)}
+.sgi .h span{color:var(--muted);font-family:var(--mono);font-size:13px}
+.sgi .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.sgi .bar i{display:block;height:100%;background:var(--soft)}
+.sgi.k-rp .bar i,.sgi.k-fast .bar i{background:var(--accent)}
+.sgi .s{font-size:12px;color:var(--muted)}
+.sgi.cur .h b::before{content:'▶ ';color:var(--accent)}
+.sgi.done{opacity:.6}
+.sgvoice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--accent);border-radius:14px;padding:12px 14px}
+.sgvoice svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.sgvoice .k{font-size:12px;color:var(--muted)} .sgvoice .t{font-size:15px;line-height:1.5;margin-top:2px}
+.laptbl{display:flex;flex-direction:column}
+.laptbl .lh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 4px 4px}
+.laptbl .lr{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.laptbl .lr .n{font-size:13px;color:var(--muted)} .laptbl .lr .p{font-family:var(--mono);font-size:17px;font-weight:700}
+.laptbl .lr .j{font-size:12px;font-weight:700} .j.ok{color:var(--accent)} .j.fast{color:var(--warn)} .j.slow{color:var(--slow)}
+.laptbl .empty{font-size:13px;color:var(--muted);padding:6px 4px}
+.tall{height:340px!important}
+/* メニュー（週） */
+.phbar{display:flex;gap:3px;height:28px;border-radius:10px;overflow:hidden;font-size:11px;font-weight:700;position:relative}
+.phbar>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap}
+.ph-rec{background:var(--line);color:var(--fg)} .ph-base{background:var(--soft);color:var(--fg)} .ph-build{background:var(--accent);color:var(--accent-fg)} .ph-taper{background:#f2d9b8;color:#6b4515}
+.phmark{position:relative;height:14px;margin-top:4px}
+.phmark span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--accent);white-space:nowrap}
+.wknav{display:flex;align-items:center;justify-content:space-between;margin-top:-6px}
+.navb{flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;font-size:24px;font-weight:500;color:var(--fg)}
+.navb:disabled{opacity:.25}
+.wkl{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wkl b{font-size:16px} .wkl span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.daylist{gap:0;padding:4px 14px;border-radius:20px}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.drow:last-child{border-bottom:0}
+.drow .dd{width:40px;flex:none} .drow .dd small{display:block;font-size:12px;color:var(--muted)} .drow .dd b{font-size:15px}
+.drow .chip{flex:none;width:60px;text-align:center;padding:4px 0;font-size:11px}
+.drow .tx{flex:1;min-width:0} .drow .tx b{display:block;font-size:14px;font-weight:600}
+.drow .tx span{display:block;font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow.open .tx span{white-space:normal}
+.drow .mk{flex:none;min-width:30px;text-align:right;font-size:12px;font-weight:700}
+.drow.now{background:var(--chip);margin:0 -10px;padding:10px 14px;border-radius:14px;border-bottom-color:transparent}
+.mk.s-ok{color:var(--accent)} .mk.s-part{color:var(--warn)} .mk.s-miss{color:var(--muted);font-weight:500}
+/* 記録の一覧 */
+#hist li.hr{grid-template-columns:1fr auto;cursor:pointer}
+#hist li.hr .go{grid-row:span 2;align-self:center;color:var(--muted);font-size:22px}
+/* 振り返り */
+.dhead{display:flex;align-items:center;justify-content:space-between;margin:-8px -8px 0}
+.dhead b{font-size:15px;text-align:center}
+.dmenu{display:flex;gap:8px;justify-content:flex-end}
+.dmenu button{flex:none;padding:10px 14px;font-size:13px}
+.dstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dstats .k{font-size:12px;color:var(--muted)} .dstats .v{font-family:var(--mono);font-size:24px;font-weight:700}
+.splits{position:relative;height:150px;display:flex;gap:3px;align-items:flex-start;padding-top:20px}
+.splits .ref{position:absolute;left:0;right:0;top:18px;border-top:2px dashed var(--accent)}
+.splits .rl{position:absolute;right:0;top:0;font-size:11px;font-weight:700;color:var(--accent)}
+.splits i{flex:1;border-radius:0 0 3px 3px;min-height:4px;position:relative}
+.c-ok{background:var(--c-ok)} .c-slow{background:var(--c-slow)} .c-vslow{background:var(--c-vslow)} .c-fast{background:var(--accent)}
+.sxax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:-6px}
+.slegend{display:flex;gap:14px;font-size:11px;flex-wrap:wrap}
+.slegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.dparts{gap:0;padding:6px 16px}
+.dpr{display:grid;grid-template-columns:1fr auto 80px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dpr:last-child{border-bottom:0}
+.dpr b{font-family:var(--mono)} .dpr span:last-child{text-align:right;font-size:12px;font-weight:700}
+.dpr .ok{color:var(--c-ok)} .dpr .slow{color:var(--c-vslow)} .dpr .fast{color:var(--accent)}
+.dnote{background:var(--chip);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6}
+.dbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dbtns button{padding:13px;font-size:14px;font-weight:600}
+#dMap .rmap,#dMap canvas{height:280px}
+.chip.k-tempo,.sbar i.k-tempo,.sgi.k-tempo .bar i,.segchip.k-tempo{background:var(--accent);color:var(--accent-fg)}
+.slines b.k-tempo,.sgi .h b.k-tempo{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:2000;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="ttl"><h1 id="viewTitle">走る</h1><span class="app">ジョグログ</span></div>
+    <div class="ttl"><h1 id="viewTitle">今日</h1><span class="app">ジョグログ</span></div>
     <div class="gps" id="gpsChip"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS待機中</span></div>
   </header>
   <div class="msg" id="storeWarn" role="alert" hidden></div>
 
-  <div class="view" data-view="meter" hidden>
-  <section class="meter mview">
-    <div class="mstats">
-      <div class="stat"><div class="k">距離</div><div class="v" id="mDist">0.00 km</div></div>
-      <div class="stat"><div class="k">時間</div><div class="v" id="mTime">0:00:00</div></div>
-      <div class="stat"><div class="k">平均ペース</div><div class="v" id="mAvg">--'--"</div></div>
-    </div>
-    <div class="gauge main" id="gPace" role="img" aria-label="1kmあたりのペースのメーター"></div>
-    <div class="gstate mstate" id="mState" role="status" aria-live="polite"></div>
-    <div class="mkey"><span><i></i><b id="mBand"></b></span></div>
-    <div class="laps mlap" id="mLap" hidden></div>
-    <section class="meta meta-main" id="mEta" hidden aria-label="関門とゴールの到着予想">
-      <div class="k">関門とゴールの到着予想</div>
-      <div class="gsrc" id="mEtaHead"></div>
-      <table><thead><tr><th>地点</th><td>到着時刻</td><td>号砲から</td><td>制限まで</td></tr></thead><tbody id="mEtaBody"></tbody></table>
+  <div class="view" data-view="today">
+    <div class="thead"><span id="tDate"></span><span class="tcount" id="tCount"></span></div>
+    <section class="tcard" id="tCard"></section>
+    <section class="tweek" aria-label="今週の練習">
+      <div class="tlbl">今週</div>
+      <div class="tdays" id="tWeek"></div>
+      <div class="tsum" id="tWeekSum"></div>
     </section>
-    <div hidden><div class="gauge sub" id="gSpd" aria-hidden="true"></div><div class="mnext" id="mNext" hidden></div></div>
-    <details class="meta mset" id="mSet">
-      <summary><span class="k">目標ペースと設定</span><span class="more" id="mSetSum"></span></summary>
-      <div class="mtgt"><span>目標 <b id="mTarget">--'--"</b>/km <small id="mTargetKmh"></small></span>
-        <span class="gctl"><button id="mMinus" aria-label="目標を5秒速く">−5秒</button><button id="mPlus" aria-label="目標を5秒遅く">+5秒</button></span></div>
-      <div class="cploss" id="mLossRow">号砲からスタートラインまで<button id="mLossM" aria-label="30秒減らす">−30秒</button><b id="mLoss">0:00</b><button id="mLossP" aria-label="30秒増やす">+30秒</button></div>
-      <label class="gvoice" for="mLapVoice"><input type="checkbox" id="mLapVoice" class="lapv">1kmごとにラップを読み上げる</label>
-      <label class="gvoice" for="mVoice"><input type="checkbox" id="mVoice">速すぎ・遅すぎを音声と振動で知らせる</label>
-    </details>
-  </section>
-  </div>
-
-  <div class="view" data-view="run">
-  <section class="meter">
-    <div class="big" id="dist">0.00<small>km</small></div>
-    <div class="row">
-      <div class="stat"><div class="k">時間</div><div class="v" id="time">0:00:00</div></div>
-      <div class="stat"><div class="k">平均ペース <small>/km</small></div><div class="v" id="pace">--'--"</div></div>
-      <div class="stat"><div class="k">今のペース <small>/km</small></div><div class="v now" id="curPace">--'--"</div></div>
-      <div class="stat"><div class="k">今の時速 <small>km/h</small></div><div class="v now" id="speed">--</div></div>
-    </div>
-    <div class="guide" id="guide">
-      <div class="ghead">
-        <span class="k">目標ペース</span>
-        <span class="gctl"><button id="gMinus" aria-label="目標を5秒速く">−5秒</button><b id="gTarget">--'--"</b><small>/km</small><button id="gPlus" aria-label="目標を5秒遅く">+5秒</button></span>
-      </div>
-      <div class="gsrc"><span id="gSrc"></span><button id="gReset" hidden>メニューに戻す</button></div>
-      <div class="gbar" aria-hidden="true"><i></i><i></i><i></i><div class="gneedle" id="gNeedle" hidden></div></div>
-      <div class="glabels" aria-hidden="true"><span>遅い</span><span>ちょうど良い（±10秒）</span><span>速い</span></div>
-      <div class="gstate" id="gState" role="status" aria-live="polite"></div>
-      <label class="gvoice" for="gVoice"><input type="checkbox" id="gVoice">速すぎ・遅すぎを音声と振動で知らせる</label>
-      <label class="gvoice" for="gLapVoice"><input type="checkbox" id="gLapVoice" class="lapv">1kmごとにラップを読み上げる</label>
-      <div class="laps" id="gLap" hidden></div>
-    </div>
-    <div class="guide cpbox" id="cpBox" hidden>
-      <div class="ghead"><span class="k">関門の通過予想</span><span class="gsrc" id="cpRace"></span></div>
-      <div class="gstate" id="cpState" role="status" aria-live="polite"></div>
-      <ul class="cplist" id="cpList"></ul>
-      <div class="cploss">号砲からスタートラインまで<button id="cpLossM" aria-label="30秒減らす">−30秒</button><b id="cpLoss">0:00</b><button id="cpLossP" aria-label="30秒増やす">+30秒</button></div>
-      <div class="gsrc" id="cpNote">関門は号砲からの時間で判定されます。スタートラインを越えるまでにかかった時間を入れると、その分も含めて計算します。</div>
+    <section class="tcoach" id="tCoach" hidden></section>
+    <div class="tstart" id="tStart">
+      <button type="button" class="bigstart" id="tStartBtn" aria-label="長押しでスタート"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg><span>長押しでスタート</span></button>
+      <div class="tsub" id="tStartSub"></div>
     </div>
     <div class="note" id="artNote" hidden></div>
-    <div class="msg" id="msg"></div>
-    <div class="rmap" id="mainMap" aria-label="走行ルートの地図" hidden></div>
-    <canvas id="map" aria-label="走行ルート"></canvas>
-    <div class="cap" id="mapCap"></div>
-  </section>
+  </div>
+
+  <div class="view" data-view="meter" hidden>
+    <div class="pager" id="pager">
+      <section class="page meter mview" aria-label="ペース">
+        <div class="segchip" id="mSeg" hidden></div>
+        <div class="mstats">
+          <div class="stat"><div class="k">距離</div><div class="v" id="mDist">0.00 km</div></div>
+          <div class="stat"><div class="k">時間</div><div class="v" id="mTime">0:00:00</div></div>
+          <div class="stat"><div class="k">平均ペース</div><div class="v" id="mAvg">--'--"</div></div>
+        </div>
+        <div class="gauge main" id="gPace" role="img" aria-label="1kmあたりのペースのメーター"></div>
+        <div class="gstate mstate" id="mState" role="status" aria-live="polite"></div>
+        <div class="mkey"><span><i></i><b id="mBand"></b></span></div>
+        <div class="laps mlap" id="mLap" hidden></div>
+        <section class="meta meta-main" id="mEta" hidden aria-label="関門とゴールの到着予想">
+          <div class="k">関門とゴールの到着予想</div>
+          <div class="gsrc" id="mEtaHead"></div>
+          <table><thead><tr><th>地点</th><td>到着時刻</td><td>号砲から</td><td>制限まで</td></tr></thead><tbody id="mEtaBody"></tbody></table>
+        </section>
+        <div hidden><div class="gauge sub" id="gSpd" aria-hidden="true"></div><div class="mnext" id="mNext" hidden></div></div>
+        <details class="meta mset" id="mSet">
+          <summary><span class="k">目標ペース</span><span class="more" id="mSetSum"></span></summary>
+          <div class="mtgt"><span>目標 <b id="mTarget">--'--"</b>/km <small id="mTargetKmh" hidden></small></span>
+            <span class="gctl"><button id="mMinus" aria-label="目標を5秒速く">−5秒</button><button id="mPlus" aria-label="目標を5秒遅く">+5秒</button></span></div>
+          <div class="gsrc"><span id="gSrc"></span><button id="gReset" hidden>メニューに戻す</button></div>
+          <div class="cploss" id="mLossRow">号砲からスタートラインまで<button id="mLossM" aria-label="30秒減らす">−30秒</button><b id="mLoss">0:00</b><button id="mLossP" aria-label="30秒増やす">+30秒</button></div>
+        </details>
+      </section>
+      <section class="page meter" aria-label="区間とラップ">
+        <div class="phead"><span class="mtitle">区間とラップ</span><span class="pkm" id="sgKm"></span></div>
+        <div class="sglist" id="sgList"></div>
+        <div class="sgvoice" id="sgVoice" hidden></div>
+        <div class="laptbl" id="lapTbl"></div>
+      </section>
+      <section class="page meter" aria-label="地図">
+        <div class="phead"><span class="mtitle">地図</span></div>
+        <div class="msg" id="msg"></div>
+        <div class="rmap tall" id="mainMap" aria-label="走行ルートの地図" hidden></div>
+        <canvas id="map" class="tall" aria-label="走行ルート"></canvas>
+        <div class="cap" id="mapCap"></div>
+      </section>
+    </div>
+    <div class="pdots" id="pDots" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
 
   <div class="view" data-view="plan" hidden>
-  <section class="meter" id="plan">
-    <div class="planhead"><div class="mtitle" id="pTitle">ハーフマラソン練習</div><div class="count" id="pCount"></div></div>
     <div class="basis" id="pBasis"></div>
-    <div id="pToday"></div>
-    <details id="pSetWrap">
-      <summary>大会と目標の設定</summary>
-      <div class="form">
-        <label for="pRace">大会の日<input type="date" id="pRace"></label>
-        <label for="pKm">大会の距離 (km)<input type="number" id="pKm" min="3" max="50" step="0.1" inputmode="decimal" placeholder="21.1"></label>
-        <div class="lbl">制限時間（わかれば）
-          <span class="hms"><input type="number" id="cH" min="0" max="8" inputmode="numeric" placeholder="2" aria-label="制限時間の時間">時間<input type="number" id="cM" min="0" max="59" inputmode="numeric" placeholder="30" aria-label="制限時間の分">分</span>
-        </div>
-        <div class="lbl">途中の関門（わかれば。号砲からの制限時間）
-          <div id="cpRows" style="display:flex;flex-direction:column;gap:6px"></div>
-          <button type="button" class="cpadd" id="cpAdd">＋ 関門を追加</button>
-        </div>
-        <div class="lbl">目標タイム（空欄なら履歴から予想します）
-          <span class="hms"><input type="number" id="gH" min="0" max="4" inputmode="numeric" placeholder="2" aria-label="目標の時間">時間<input type="number" id="gM" min="0" max="59" inputmode="numeric" placeholder="00" aria-label="目標の分">分<input type="number" id="gS" min="0" max="59" inputmode="numeric" placeholder="00" aria-label="目標の秒">秒</span>
-        </div>
-        <label for="pDays">1週間に走る日数<select id="pDays"><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option></select></label>
-        <label for="pLong">ロング走をする曜日<select id="pLong"><option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option></select></label>
-        <label for="pWeekly">今の1週間の走行距離 (km)<input type="number" id="pWeekly" min="0" step="1" inputmode="decimal" placeholder="例：15"></label>
-        <div class="msg" id="pMsg"></div>
-        <button class="primary" id="pMake">この内容でメニューを作り直す</button>
-      </div>
-    </details>
-    <div id="pWeeks"></div>
-    <p class="hint">走った記録は自動で照らし合わせ、達成は ✓ で表示します。痛みや強い疲れがある日は、メニューより休養を優先してください。</p>
-  </section>
-
+    <div id="pPhase" aria-label="練習の時期"></div>
+    <div class="wknav">
+      <button type="button" class="navb" id="pPrev" aria-label="前の週">‹</button>
+      <div class="wkl"><b id="pWkLbl"></b><span id="pWkSum"></span></div>
+      <button type="button" class="navb" id="pNext" aria-label="次の週">›</button>
+    </div>
+    <section class="meter daylist" id="pDays"></section>
+    <p class="hint">痛みや強い疲れがある日は、休養を優先。</p>
   </div>
 
-  <div class="view" data-view="coach" hidden>
+  <div class="view" data-view="log" hidden>
   <section class="meter" id="coach">
     <div class="planhead"><div class="mtitle">ここまでの実績</div><div class="count" id="aAsOf"></div></div>
     <div class="astats" id="aStats"></div>
@@ -427,10 +539,6 @@ canvas#mPrev{height:170px}
       <div class="aiout" id="aiOut" hidden></div>
     </div>
   </section>
-
-  </div>
-
-  <div class="view" data-view="log" hidden>
   <div class="histhead"><h2>履歴</h2><button class="small" id="addBtn">＋ あとから追加</button></div>
 
   <section class="meter" id="manual" hidden>
@@ -462,29 +570,87 @@ canvas#mPrev{height:170px}
 
   <div class="total" id="total"></div>
   <ul id="hist"></ul>
+  </div>
 
-  <div class="io">
-    <button id="expBtn">履歴を書き出す</button>
-    <label class="filebtn">履歴を読み込む<input type="file" id="impIn"></label>
+  <div class="view" data-view="detail" hidden>
+    <div class="dhead">
+      <button type="button" class="navb" id="dBack" aria-label="記録に戻る">‹</button>
+      <b id="dTitle"></b>
+      <button type="button" class="navb" id="dMore" aria-label="その他の操作" aria-expanded="false">⋯</button>
+    </div>
+    <div class="dmenu" id="dMenu" hidden></div>
+    <div class="dstats" id="dStats"></div>
+    <section class="meter" id="dChartBox">
+      <div class="phead"><span class="mtitle">1kmごとのペース</span><span class="pkm">下に長いほど遅い</span></div>
+      <div class="splits" id="dChart"></div>
+      <div class="sxax" id="dAxis"></div>
+      <div class="slegend"><span><i class="c-ok"></i>目標±10秒</span><span><i class="c-slow"></i>少し遅い</span><span><i class="c-vslow"></i>1分以上遅い</span></div>
+    </section>
+    <section class="meter dparts" id="dParts"></section>
+    <div class="dnote" id="dNote" hidden></div>
+    <div class="dbtns"><button type="button" id="dRoute">ルートを見る</button><button type="button" id="dGpx">GPXで保存</button></div>
+    <div id="dMap"></div>
   </div>
-  <div class="exp" id="expPanel" hidden>
-    <button id="expFile">端末にファイルを保存（ダウンロード）</button>
-    <button id="expShare" hidden>共有して保存（Googleドライブ・メールなど）</button>
+
+  <div class="view" data-view="set" hidden>
+    <section class="meter">
+      <div class="mtitle">大会と目標</div>
+      <div class="form">
+        <label for="pRace">大会の日<input type="date" id="pRace"></label>
+        <label for="pKm">大会の距離 (km)<input type="number" id="pKm" min="3" max="50" step="0.1" inputmode="decimal" placeholder="21.1"></label>
+        <div class="lbl">制限時間（わかれば）
+          <span class="hms"><input type="number" id="cH" min="0" max="8" inputmode="numeric" placeholder="2" aria-label="制限時間の時間">時間<input type="number" id="cM" min="0" max="59" inputmode="numeric" placeholder="30" aria-label="制限時間の分">分</span>
+        </div>
+        <div class="lbl">途中の関門（わかれば。号砲からの制限時間）
+          <div id="cpRows" style="display:flex;flex-direction:column;gap:6px"></div>
+          <button type="button" class="cpadd" id="cpAdd">＋ 関門を追加</button>
+        </div>
+        <div class="lbl">目標タイム（空欄なら履歴から予想します）
+          <span class="hms"><input type="number" id="gH" min="0" max="4" inputmode="numeric" placeholder="2" aria-label="目標の時間">時間<input type="number" id="gM" min="0" max="59" inputmode="numeric" placeholder="00" aria-label="目標の分">分<input type="number" id="gS" min="0" max="59" inputmode="numeric" placeholder="00" aria-label="目標の秒">秒</span>
+        </div>
+        <label for="pDays">1週間に走る日数<select id="pDays"><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option></select></label>
+        <label for="pLong">ロング走をする曜日<select id="pLong"><option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option></select></label>
+        <label for="pWeekly">今の1週間の走行距離 (km)<input type="number" id="pWeekly" min="0" step="1" inputmode="decimal" placeholder="例：15"></label>
+        <div class="msg" id="pMsg"></div>
+        <button id="pMake">この内容でメニューを作り直す</button>
+        <p class="hint">今日以降のメニューが置き換わります。</p>
+      </div>
+    </section>
+    <section class="meter">
+      <div class="mtitle">音声</div>
+      <label class="gvoice" for="gLapVoice"><input type="checkbox" id="gLapVoice" class="lapv">1kmごとのラップと区間の切り替えを読み上げる</label>
+      <label class="gvoice" for="gVoice"><input type="checkbox" id="gVoice">速すぎ・遅すぎを音声と振動で知らせる</label>
+    </section>
+    <section class="meter">
+      <div class="mtitle">バックアップ</div>
+      <div class="io">
+        <button id="expBtn">履歴を書き出す</button>
+        <label class="filebtn">履歴を読み込む<input type="file" id="impIn"></label>
+      </div>
+      <div class="exp" id="expPanel" hidden>
+        <button id="expFile">端末にファイルを保存（ダウンロード）</button>
+        <button id="expShare" hidden>共有して保存（Googleドライブ・メールなど）</button>
+      </div>
+      <div class="msg" id="hMsg"></div>
+      <p class="hint" id="ioHint">機種変更やブラウザを替えるときは、「履歴を書き出す」で保存したファイルを、移行先で「履歴を読み込む」から選んでください。今ある記録は消えず、同じ記録は重複しません。</p>
+      <p class="hint" id="swStatus"></p>
+    </section>
   </div>
-  <div class="msg" id="hMsg"></div>
-  <p class="hint" id="ioHint">機種変更やブラウザを替えるときは、「履歴を書き出す」で保存したファイルを、移行先で「履歴を読み込む」から選んでください。今ある記録は消えず、同じ記録は重複しません。</p>
-  <p class="hint" id="swStatus"></p>
+
+  <div hidden aria-hidden="true">
+    <div id="dist"></div><div id="time"></div><div id="pace"></div><div id="curPace"></div><div id="speed"></div>
+    <div id="guide"><b id="gTarget"></b><button id="gMinus"></button><button id="gPlus"></button><div id="gNeedle"></div><div id="gState"></div><div id="gLap"></div></div>
+    <div id="cpBox"><span id="cpRace"></span><div id="cpState"></div><ul id="cpList"></ul><b id="cpLoss"></b><button id="cpLossM"></button><button id="cpLossP"></button></div>
   </div>
 </div>
 
 <nav class="tabbar" aria-label="画面の切り替え">
-  <div class="dock" id="dock" hidden><button type="button" class="dockhandle" id="dockHandle" aria-label="ボタンを表示">▲</button><div class="btns" id="btns" role="group" aria-label="記録の操作"></div><div class="dockmsg" id="dockMsg" role="status" aria-live="polite"></div></div>
+  <div class="dock" id="dock" hidden><button type="button" class="dockhandle" id="dockHandle" aria-label="操作を表示">タップで 一時停止／終了</button><div class="btns" id="btns" role="group" aria-label="記録の操作"></div><div class="dockmsg" id="dockMsg" role="status" aria-live="polite"></div></div>
   <div class="tabs">
-    <button class="tab" data-tab="meter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.3"/><path d="M5.8 12.3l1.3.8M12 8.5v1.5M18.2 12.3l-1.3.8"/></svg><span>メーター</span></button>
-    <button class="tab" data-tab="run"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span>走る</span><i class="live" id="liveDot" hidden></i></button>
+    <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span>今日</span><i class="live" id="liveDot" hidden></i></button>
     <button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></svg><span>メニュー</span></button>
-    <button class="tab" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12h5"/></svg><span>アドバイス</span></button>
     <button class="tab" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9.5 20V5M15 20v-7M20.5 20V8"/></svg><span>記録</span></button>
+    <button class="tab" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>設定</span></button>
   </div>
 </nav>
 
@@ -499,6 +665,7 @@ const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 // Claude の Artifact として開いているか（Artifact 用に書き出したファイルだけが true にする）
 const ART=!!window.JOGLOG_ARTIFACT;
+let view=null, coachTop=null, planWk=null, detailRec=null, detailMap=null;   // 今の画面・今日の画面に出す助言・メニューで見ている週・振り返り中の記録
 const cloud={col:null,ready:false,known:new Map(),synced:new Set(load('joglog.synced.v1',[])),queue:Promise.resolve(),timer:null};
 const saveSynced=()=>{try{localStorage.setItem('joglog.synced.v1',JSON.stringify([...cloud.synced]))}catch(e){}};
 const recKey=r=>`${r.start}|${r.dist}|${r.ms}`;
@@ -639,7 +806,7 @@ async function lock(){try{if('wakeLock' in navigator&&!wake){wake=await navigato
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
   if(run&&run.state==='run')lock();
-  renderPlan();renderCoach(); // 日付が変わっていたら「今日のメニュー」とアドバイスを更新
+  renderPlan();renderCoach();renderToday(); // 日付が変わっていたら「今日のメニュー」とアドバイスを更新
 });
 
 function start(){
@@ -648,6 +815,7 @@ function start(){
   if(lapVoiceOn()&&!$('gVoice').checked)speak('スタート。1キロごとにラップをお知らせします');   // iPhoneでは、ボタンを押したときに一度話しておく必要がある
   renderLaps();
   save(KEY_CUR,run); startWatch(); lock(); render();
+  if(typeof showView==='function')showView('meter');
 }
 function pause(){
   run.activeMs+=Date.now()-run.segStart; run.segStart=null; run.state='pause';
@@ -657,6 +825,7 @@ function pause(){
 }
 function resume(){resetLive();resetGuide(false);run.segStart=Date.now();run.state='run';save(KEY_CUR,run);startWatch();lock();render()}
 function finish(){
+  if(run.dist<100){discard();toast('100m未満の記録は保存しませんでした');return}   // 押し間違いのスタートは残さない
   if(run.state==='run'){run.activeMs+=Date.now()-run.segStart}
   // 形が変わらない範囲（3m）で点を間引いて保存容量を節約する。距離は間引く前の値を使う
   const rec={start:run.start,dist:Math.round(run.dist),ms:run.activeMs,pts:simplify(run.pts,3)};
@@ -664,12 +833,13 @@ function finish(){
   history.unshift(rec);
   if(!save(KEY_H,history)){history.shift();$('msg').textContent='記録を保存できませんでした。容量を空けてから、もう一度「終了して保存」を押してください。';render();return}
   del(KEY_CUR); run=null; stopWatch(); unlock(); render();
+  if(typeof openDetail==='function')openDetail(rec);
 }
-function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render()}
+function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof showView==='function'&&view==='meter')showView('today')}
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v16';   // sw.js の VERSION と合わせる
+const APP_VERSION='v17';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -711,8 +881,8 @@ function renderBtns(){
   if(typeof renderLaps==='function')renderLaps();
   const b=$('btns'); b.innerHTML='';$('dockMsg').textContent='';
   const mk=(t,cls,fn,label)=>{const e=document.createElement('button');e.textContent=t;e.className=cls||'';e.onclick=fn;if(label)e.setAttribute('aria-label',label);b.appendChild(e)};
-  if(ART){$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
-  if(!run){askFinish=false;mk('スタート','primary',start);if(swUpdateReady)setTimeout(applySwUpdate,2500);return}
+  if(ART){$('tStart').hidden=true;$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
+  if(!run){askFinish=false;mkHold(b,'スタート',start);if(swUpdateReady)setTimeout(applySwUpdate,2500);return}
   if(askDiscard){$('dockMsg').textContent='この記録を消します。元に戻せません。';mk('記録を破棄','danger',()=>{askDiscard=false;discard()});mk('やめる','',()=>{askDiscard=false;renderBtns()});return}
   // 走っている途中で終了を押し間違えないように、終了はもう一度確かめる（6秒で元に戻る）
   if(askFinish){$('dockMsg').textContent='記録を終了して保存しますか？';
@@ -726,7 +896,7 @@ function renderLive(){
   $('dist').innerHTML=(m/1000).toFixed(2)+'<small>km</small>';
   $('time').textContent=fmtT(ms);
   $('pace').textContent=fmtP(ms,m);
-  showLive();renderCP();renderMeters();
+  showLive();renderCP();renderMeters();segCues();if(view==='meter')renderSegPage();
   if(lastFix&&Date.now()-lastFix>15000&&run&&run.state==='run'){$('gpsDot').className='dot bad';$('gpsTxt').textContent='GPS信号待ち'}
 }
 function draw(){
@@ -849,29 +1019,7 @@ function drawSpeed(cv,pf){
   for(let k=ks;k<km;k+=ks)g.fillText(k+'km',left+pw*k/km,h-bottom/2);
   return {avg,max,min};
 }
-function renderHist(){listHist();draw();renderPlan();renderCoach()}  // 履歴が変わったら関係する表示をまとめて更新
-function listHist(){
-  const ul=$('hist');ul.querySelectorAll('li').forEach(li=>{if(li._rm)li._rm.m.remove()});ul.innerHTML='';
-  if(!history.length){ul.innerHTML='<li class="empty" style="display:block">まだ記録はありません。</li>';$('total').textContent='';return}
-  const tot=history.reduce((a,r)=>a+r.dist,0);
-  $('total').textContent=`${history.length}回・合計 ${(tot/1000).toFixed(2)} km`;
-  history.forEach((r,i)=>{
-    const li=document.createElement('li'), d=new Date(r.start);
-    const ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
-    li.innerHTML=`<div class="n"><b>${(r.dist/1000).toFixed(2)}</b> km<span class="t">${fmtT(r.ms)}</span></div>
-      <div class="a"></div><div class="d"><span>${ds}</span><span>ペース <b>${fmtP(r.ms,r.dist)}</b>/km${r.manual?'<span class="tag">あとから</span>':''}${r.edited?'<span class="tag">編集済み</span>':''}<span class="rtl">▾ルート</span></span></div>`;
-    const a=li.querySelector('.a');
-    li.querySelector('.n').onclick=li.querySelector('.d').onclick=()=>toggleRoute(li,r);
-    const ed=document.createElement('button');ed.textContent='編集';ed.onclick=()=>openManual(r);a.append(ed);
-    const gpx=document.createElement('button');gpx.textContent='GPX';gpx.onclick=()=>exportGpx(r);
-    gpx.disabled=!(r.pts&&r.pts.length>1);
-    const rm=document.createElement('button');rm.textContent='削除';rm.className='danger';
-    rm.onclick=()=>{a.innerHTML='';const y=document.createElement('button');y.textContent='削除する';y.className='danger';
-      y.onclick=()=>{if(mEdit===r)closeManual();history.splice(i,1);save(KEY_H,history);renderHist()};
-      const n=document.createElement('button');n.textContent='戻す';n.onclick=renderHist;a.append(y,n)};
-    if(ART)a.append(rm);else a.append(gpx,rm);ul.appendChild(li);
-  });
-}
+function renderHist(){listHist();draw();renderPlan();renderCoach();renderToday();if(view==='detail')renderDetail()}  // 履歴が変わったら関係する表示をまとめて更新
 function exportGpx(r){
   let segs=[[]];r.pts.forEach(p=>{segs[segs.length-1].push(p);if(p[3])segs.push([])});
   const body=segs.filter(s=>s.length).map(s=>'<trkseg>'+s.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join('')+'</trkseg>').join('');
@@ -1231,7 +1379,7 @@ function predictHalf(km=HALF){
   return best;
 }
 const recentWeekly=()=>{const now=Date.now();return history.filter(r=>now-r.start<28*DAY).reduce((a,r)=>a+r.dist,0)/1000/4};
-const recentLongest=()=>{const now=Date.now();return history.filter(r=>now-r.start<42*DAY).reduce((a,r)=>Math.max(a,r.dist),0)/1000};
+const recentLongest=D=>{const now=Date.now(),rd=plan&&plan.settings.race;return history.filter(r=>now-r.start<42*DAY&&ymd(new Date(r.start))!==rd&&!(D&&r.dist>=D*850)).reduce((a,r)=>Math.max(a,r.dist),0)/1000};
 
 /* ロング走の日から数えた練習日（q=ポイント練習、q2=レースペース走、e=イージー走） */
 const TPL={3:{'-4':'q','-2':'e'},4:{'-6':'e','-4':'q','-2':'e'},5:{'-6':'e','-5':'q','-3':'e','-2':'q2'}};
@@ -1263,7 +1411,8 @@ function genPlan(set){
   const nBuild=Math.max(1,N-1);
   const base=Math.max(8,+set.weekly||8);
   const peakCap=Math.min(18,Math.max(12,base*0.6+8));
-  const longStart=Math.min(peakCap,Math.max(6,recentLongest(),base*0.4));
+  // 大会の記録は「最近の最長」に数えない（大会直後に作り直しても、いきなり長いロング走にならないように）
+  const longStart=Math.min(peakCap,Math.max(6,Math.min(recentLongest(D),D*0.5),base*0.4));
   const longPeak=Math.min(peakCap,longStart+2*Math.max(1,nBuild-1));
   const peakVol=base*Math.min(1.4,Math.pow(1.1,nBuild));
   const tpl=TPL[set.days]||TPL[4];
@@ -1332,9 +1481,8 @@ function makePlan(){
   const set=readPlanForm();if(!set)return;
   const np=genPlan(set), td=ymd(new Date());
   if(plan)np.days=plan.days.filter(x=>x.d<td).concat(np.days);  // 過去の分は実績と照らせるよう残す
-  plan=np;save(KEY_PLAN,plan);renderPlan();renderCoach();renderGuide();renderCP();
-  $('pSetWrap').open=false;pmsg('');
-  $('plan').scrollIntoView({behavior:'smooth',block:'start'});
+  plan=np;save(KEY_PLAN,plan);planWk=null;renderPlan();renderCoach();renderGuide();renderCP();renderToday();
+  pmsg('');showView('plan');
 }
 
 function actualByDay(){const m={};history.forEach(r=>{if(r.dist<100)return;const k=ymd(new Date(r.start));m[k]=(m[k]||0)+r.dist/1000});return m}
@@ -1347,57 +1495,6 @@ function dayStatus(x,act,td){
   return x.d<td?{c:'s-miss',t:'未実施'}:{c:'',t:''};
 }
 const ttClass=t=>t==='tempo'||t==='int'||t==='rp'?'tt q':t==='long'||t==='race'?'tt lg':'tt';
-
-function renderPlan(){
-  if(!plan)return;
-  const set=plan.settings, td=ymd(new Date()), today=parseYmd(td), race=parseYmd(set.race), left=daysBetween(today,race);
-  $('pCount').innerHTML=left>0?`大会まで<b>${left}</b>日`:left===0?'<b>今日は大会当日</b>':'大会は終了しました';
-  const D=raceKm(set);$('pTitle').textContent=raceName(D)+'練習';
-  $('pBasis').textContent=`${mdw(race)}・${kmLabel(D)}km・目標 ${fmtHMS(plan.goal)}（${fmtPace(plan.goal/D)}/km）`+(set.cutoff?`・制限時間 ${fmtHMS(set.cutoff)}`:'')+(set.checks&&set.checks.length?`・関門 ${set.checks.map(c=>`${kmLabel(c[0])}km ${Math.round(c[1]/60)}分`).join(' / ')}`:'')
-    +({goal:'',pred:'・最近の記録から予想したタイムです',default:'・目標タイムを設定するとペースが合います'}[plan.goalSrc]||'');
-  const act=actualByDay();
-
-  // 今日のメニュー
-  const box=$('pToday');box.innerHTML='';
-  const card=document.createElement('div');card.className='today';
-  const add=(cls,txt)=>{const e=document.createElement('div');e.className=cls;e.textContent=txt;card.appendChild(e)};
-  if(left<0){add('ttl','お疲れさまでした');add('dt','次の大会の日を「大会と目標の設定」に入れると、新しいメニューを作ります。')}
-  else{
-    const x=plan.days.find(y=>y.d===td);
-    add('k',`今日 ${mdw(today)}`);
-    if(x){add('ttl',x.type==='rest'?'今日は休養日':x.title);add('dt',x.detail);
-      const st=dayStatus(x,act,td);if(st.t&&x.type!=='rest')add('st',st.c==='s-ok'?`達成しました（${st.t.slice(2)}）`:`今日は ${st.t.slice(2)} 走りました`)}
-    else add('dt','今日のメニューはありません。「この内容でメニューを作り直す」を押してください。');
-    const nx=plan.days.find(y=>y.d>td&&y.type!=='rest');
-    if(nx)add('nx',`次：${mdw(parseYmd(nx.d))} ${nx.title}`);
-  }
-  box.appendChild(card);
-
-  // 週ごとの一覧（月曜はじまり）
-  const wrap=$('pWeeks');wrap.innerHTML='';
-  const weeks=new Map();
-  plan.days.forEach(x=>{const d=parseYmd(x.d),mon=addDays(d,-((d.getDay()+6)%7)),k=ymd(mon);
-    if(!weeks.has(k))weeks.set(k,[]);weeks.get(k).push(x)});
-  [...weeks.entries()].forEach(([k,list])=>{
-    const mon=parseYmd(k),sun=addDays(mon,6);
-    const ph=race>=mon&&race<=sun?'レース週':daysBetween(sun,race)<7?'調整期':'強化期';
-    const planned=list.reduce((a,x)=>a+(x.type==='rest'?0:x.km),0);
-    let done=0;for(let i=0;i<7;i++){done+=act[ymd(addDays(mon,i))]||0}
-    const det=document.createElement('details');det.className='wk';
-    if(td>=k&&td<=ymd(sun))det.open=true;
-    const sm=document.createElement('summary');
-    sm.innerHTML=`<span>${mon.getMonth()+1}/${mon.getDate()}〜${sun.getMonth()+1}/${sun.getDate()}<span class="ph">${ph}</span></span><span class="sm">予定 ${planned.toFixed(1)}km・実績 ${done.toFixed(1)}km</span>`;
-    det.appendChild(sm);
-    list.forEach(x=>{
-      const d=parseYmd(x.d),st=dayStatus(x,act,td);
-      const row=document.createElement('div');row.className='day'+(x.type==='rest'?' rest':'')+(x.d===td?' now':'');
-      row.innerHTML=`<span class="dd">${d.getMonth()+1}/${d.getDate()} ${DOW[d.getDay()]}</span><span class="${ttClass(x.type)}"></span><span class="${st.c}">${st.t}</span>`+(x.type==='rest'?'':'<span class="dx"></span>');
-      row.children[1].textContent=x.title;if(x.type!=='rest')row.querySelector('.dx').textContent=x.detail;
-      det.appendChild(row);
-    });
-    wrap.appendChild(det);
-  });
-}
 
 /* ---------- コーチのアドバイス（記録とメニューから自動で判断。通信なしで動く） ---------- */
 function renderCoach(){
@@ -1441,7 +1538,7 @@ function renderCoach(){
     const kBase=nBase>0?km(between(addDays(today,-6-7*nBase),addDays(today,-6)))/nBase:0;
     const plan7=plan.days.filter(x=>x.type!=='rest'&&x.type!=='race'&&x.d<=td&&daysBetween(parseYmd(x.d),today)<7).reduce((a,x)=>a+x.km,0);
     const raced=left<=0&&left>-7;
-    if(nBase>=1&&kBase>0&&k7>=10&&k7>kBase*1.5&&k7>plan7*1.15&&!raced)
+    if(nBase>=1&&kBase>0&&k7>=10&&k7>kBase*1.5&&k7>plan7*1.15&&!raced&&phaseOf(td)!=='回復')
       add('warn',`直近7日は<b>${k7.toFixed(1)}km</b>で、それまでの週平均（${kBase.toFixed(1)}km）の<b>${Math.round(k7/kBase*100)}%</b>です。距離を急に増やすと故障しやすくなります。次の2〜3日はイージー走か休養にしましょう。`,10);
     // 連続で走りすぎ
     let streak=0;for(let d=new Date(act[td]?today:addDays(today,-1));act[ymd(d)];d=addDays(d,-1))streak++;
@@ -1459,7 +1556,7 @@ function renderCoach(){
     const done=due.filter(x=>(act[x.d]||0)>=x.km*0.7).length;
     if(due.length>=3){
       const rate=done/due.length;
-      if(rate<0.5)add('warn',`直近2週間の予定<b>${due.length}回</b>のうち、できたのは<b>${done}回</b>です。今のメニューがきつすぎる可能性があります。「メニュー」タブの「大会と目標の設定」で「今の1週間の距離」を実績に近い<b>${Math.max(8,Math.round(k28/4))}km</b>にして作り直すと、続けやすくなります。`,7);
+      if(rate<0.5)add('warn',`直近2週間の予定<b>${due.length}回</b>のうち、できたのは<b>${done}回</b>です。今のメニューがきつすぎる可能性があります。予定の7割の距離でも十分なので、できる範囲で続けましょう。痛みがある日は休養を優先します。`,7);
       else if(rate>=0.8)add('good',`直近2週間の予定<b>${due.length}回</b>のうち<b>${done}回</b>をこなせています。この調子で続けましょう。`,2);
     }
     // しばらく走っていない
@@ -1475,8 +1572,8 @@ function renderCoach(){
     if(lr){
       const v=lr.pf.v,h=Math.floor(v.length/2),v1=harmonic(v.slice(0,h)),v2=harmonic(v.slice(h)),ch=(v2-v1)/v1,dd=new Date(lr.r.start);
       const lbl=`${dd.getMonth()+1}/${dd.getDate()}の${(lr.r.dist/1000).toFixed(1)}km`;
-      if(ch<-0.08)add('next',`${lbl}では、後半に時速が<b>${v1.toFixed(1)}→${v2.toFixed(1)}km/h</b>（${fmtPace(3600/v1)}→${fmtPace(3600/v2)}/km）に落ちています。本番でも後半に失速しやすいので、長い距離は前半を<b>${(v2*1.02).toFixed(1)}km/h（${fmtPace(3600/(v2*1.02))}/km）</b>くらいに抑えて入りましょう。`,6);
-      else if(ch>-0.03)add('good',`${lbl}では、前半 ${v1.toFixed(1)}km/h・後半 ${v2.toFixed(1)}km/h と、最後までペースを保てています。本番でもこの走り方が理想です。`,3);
+      if(ch<-0.08)add('next',`${lbl}では、後半のペースが<b>${fmtPace(3600/v1)}→${fmtPace(3600/v2)}/km</b>に落ちています。ロング走で距離に脚を慣らすのと、前半を抑えて入るのが、後半の失速を防ぐ近道です。`,6);
+      else if(ch>-0.03)add('good',`${lbl}では、前半 ${fmtPace(3600/v1)}・後半 ${fmtPace(3600/v2)}/km と、最後までペースを保てています。本番でもこの走り方が理想です。`,3);
     }
     // 予想タイムと目標
     const pred=predictHalf(D);
@@ -1488,8 +1585,8 @@ function renderCoach(){
       const diff=pred-plan.goal;
       if(diff<=0)add('good',`今の記録から予想する大会（${kmLabel(D)}km）のタイムは<b>${fmtHMS(pred)}</b>です。目標の${fmtHMS(plan.goal)}に届く力がついています。`,4);
       else if(diff<=plan.goal*0.05)add('next',`予想タイムは<b>${fmtHMS(pred)}</b>で、目標まであと<b>${Math.ceil(diff/60)}分</b>です。ペース走とインターバルを予定どおりこなせば届く範囲です。`,4);
-      else add('next',`予想タイムは<b>${fmtHMS(pred)}</b>で、目標の${fmtHMS(plan.goal)}より${Math.ceil(diff/60)}分遅い見込みです。目標を<b>${fmtHMS(Math.ceil(pred/300)*300)}</b>前後に見直すと、無理のないペースで練習できます。`,4);
-    }else if(pred)add('next',`今の記録から予想する大会（${kmLabel(D)}km）のタイムは<b>${fmtHMS(pred)}</b>です。「メニュー」タブの「大会と目標の設定」で目標タイムを入れると、練習のペースがより正確になります。`,3);
+      else add('next',`今の記録からの予想は<b>${fmtHMS(pred)}</b>で、目標の${fmtHMS(plan.goal)}まで${Math.ceil(diff/60)}分あります。ロング走を伸ばし、本番ペース（<b>${fmtPace(RP)}/km</b>）の練習を重ねて縮めていきましょう。`,4);
+    }else if(pred)add('next',`今の記録から予想する大会（${kmLabel(D)}km）のタイムは<b>${fmtHMS(pred)}</b>です。「設定」タブの「大会と目標」で目標タイムを入れると、練習のペースがより正確になります。`,3);
     // 制限時間との余裕
     if(CUT&&pred&&left>=0&&!raceRun){
       const m=(CUT-pred)/60;
@@ -1507,7 +1604,10 @@ function renderCoach(){
   else if(left===0)add('info',`今日は大会当日です。最初の5kmは目標ペース（<b>${fmtPace(RP)}/km</b>）より少し遅めに入り、10kmを過ぎて余裕があれば上げましょう。給水は早めに少しずつ。`+(CUT?`制限時間は${fmtHMS(CUT)}です。号砲から計ることが多いので、平均${fmtPace(CUT/D)}/kmを最低ラインに、時計を見ながら走りましょう。`:''),9);
   else if(left>=1&&left<=6)add('info',`レース週です。疲れを残さないことが最優先です。前日は炭水化物を多めにとり、早めに寝ましょう。新しいシューズやウェアは本番で試さないのが鉄則です。`,6);
   else if(left>=7&&left<=13)add('info','調整期です。練習の量を減らしても力は落ちません。ここで追い込まず、メニューの距離を守って疲れを抜きましょう。',4);
-  else if(left>13)add('info',`強化期です（大会まで${left}日）。いちばん大事なのは週1回のロング走、次がペース走・インターバルです。ほかの日は楽に走りましょう。`,1);
+  else if(left>13){const ph=phaseOf(td);
+    add('info',ph==='回復'?'回復期です。走る量より、痛みを残さないことを優先しましょう。歩いて痛みがなければ、短いジョグから再開します。':
+      ph==='基礎'?`基礎期です（大会まで${left}日）。ペースは気にせず、ゆっくり長く走れる脚を作る時期です。ロング走の距離を少しずつ伸ばしましょう。`:
+      `強化期です（大会まで${left}日）。いちばん大事なのは週1回のロング走、次が本番ペースの練習です。ほかの日は楽に走りましょう。`,1)}
 
   const order={warn:0,next:1,info:2,good:3,tip:4};
   items.sort((a,b)=>order[a.lv]-order[b.lv]||b.pri-a.pri);
@@ -1520,6 +1620,7 @@ function renderCoach(){
     if(nx)shown.push({lv:'next',html:`次の練習は<b>${mdw(parseYmd(nx.d))}</b>の「${nx.title}」です。${nx.detail}。`});
   }
   const label={warn:'注意',next:'次の一歩',info:'今の時期',good:'よい点',tip:'ヒント'};
+  coachTop=shown.find(x=>x.lv==='warn'||x.lv==='next'&&!/^次の練習は/.test(x.html))||null;
   $('aList').innerHTML=shown.map(x=>`<li><span class="lv ${x.lv}">${label[x.lv]}</span><span class="tx">${x.html}</span></li>`).join('');
 }
 
@@ -1676,8 +1777,8 @@ function menuTarget(){
   return {pace:Math.round(RP+70),src:(day&&day.type==='rest'?'今日は休養日です。走るならイージー走の目安':'イージー走の目安')};
 }
 function getTarget(){
-  const m=menuTarget(), o=load(KEY_TGT,null);
-  if(o&&o.d===ymd(new Date())&&o.pace>=180&&o.pace<=900)return {pace:o.pace,src:`自分で設定（メニューは ${fmtPace(m.pace)}/km）`,manual:true};
+  const sg=curSeg(), m=sg?{pace:Math.round(sg.pace),tol:sg.tol,src:`今日のメニュー：${sg.label}`}:menuTarget(), o=load(KEY_TGT,null);
+  if(o&&o.d===ymd(new Date())&&o.pace>=180&&o.pace<=900)return {pace:o.pace,tol:PACE_TOL,src:`自分で設定（メニューは ${fmtPace(m.pace)}/km）`,manual:true};
   return m;
 }
 function adjTarget(ds){
@@ -1695,7 +1796,7 @@ const fmtDiff=s=>{s=Math.round(s);return s>=60?`${Math.floor(s/60)}分${String(s
 function renderGuide(){
   if(ART||!$('guide'))return;
   const t=getTarget();
-  $('gTarget').textContent=fmtPace(t.pace);$('gSrc').textContent=t.src;$('gReset').hidden=!t.manual;
+  $('gTarget').textContent=fmtPace(t.pace);
   const st=$('gState'),nd=$('gNeedle'),cp=$('curPace');
   const fresh=liveV!=null&&run&&run.state==='run'&&Date.now()-liveT<LIVE_STALE&&liveV>=2;
   if(!fresh){
@@ -1704,7 +1805,7 @@ function renderGuide(){
     noteState(null);return;
   }
   const diff=3600/liveV-t.pace;   // プラスなら目標より遅い、マイナスなら速い（秒/km）
-  const s=Math.abs(diff)<=PACE_TOL?'ok':diff<0?'fast':'slow', d=fmtDiff(Math.abs(diff));
+  const s=Math.abs(diff)<=(t.tol||PACE_TOL)?'ok':diff<0?'fast':'slow', d=fmtDiff(Math.abs(diff));
   nd.hidden=false;nd.style.left=Math.max(2,Math.min(98,50-diff/GUIDE_SPAN*50))+'%';
   st.className='gstate g-'+s;cp.dataset.g=s;
   st.textContent=s==='ok'?`ちょうど良いペースです（目標との差 ${d}）`:s==='fast'?`速すぎます。目標より1kmあたり${d}速いので、少しゆるめましょう`:`遅めです。目標より1kmあたり${d}遅いので、少しだけ上げましょう`;
@@ -1761,7 +1862,7 @@ function etaPoints(){
 const hhmm=ms=>{const d=new Date(ms);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 function renderEta(){
   const el=$('mEta');if(!el||ART)return;
-  const pts=etaPoints();el.hidden=!pts.length;$('mNext').hidden=true;if(!pts.length)return;
+  const pts=plan&&plan.settings.race===ymd(new Date())?etaPoints():[];el.hidden=!pts.length;   // 関門とゴールの予想は大会の日だけ$('mNext').hidden=true;if(!pts.length)return;
   const loss=getLoss();$('mLoss').textContent=fmtMS(loss);
   const head=$('mEtaHead'),body=$('mEtaBody');
   if(!run){
@@ -1855,18 +1956,18 @@ function renderMeters(){
   }
   const ms=elapsed(), m=run?run.dist:0;
   $('mDist').textContent=(m/1000).toFixed(2)+' km';$('mTime').textContent=fmtT(ms);$('mAvg').textContent=fmtP(ms,m);
-  const tp=getTarget().pace, lo=tp+PACE_TOL, hi=tp-PACE_TOL;  // lo=遅い側、hi=速い側（秒/km）
+  const tg=getTarget(), tp=tg.pace, TOL=tg.tol||PACE_TOL, lo=tp+TOL, hi=tp-TOL;  // lo=遅い側、hi=速い側（秒/km）
   $('mTarget').textContent=fmtPace(tp);$('mTargetKmh').textContent=`（時速 ${(3600/lo).toFixed(1)}〜${(3600/hi).toFixed(1)}km）`;
   $('mBand').textContent=`${fmtPace(hi)}〜${fmtPace(lo)}/km`;
-  $('mSetSum').textContent=`目標 ${fmtPace(tp)}/km`;
+  $('mSetSum').textContent=`${fmtPace(hi)}〜${fmtPace(lo)}/km`;$('gSrc').textContent=tg.src;$('gReset').hidden=!tg.manual;
+  renderSegChip();
   // 走り出す前は設定を開いておき、走り始めたら閉じてメーターを見やすくする
   const sopen=!run;if(renderMeters._open!==sopen){renderMeters._open=sopen;$('mSet').open=sopen}
-  if($('mVoice').checked!==$('gVoice').checked)$('mVoice').checked=$('gVoice').checked;
   a.querySelector('.band').setAttribute('d',arcPath(86,fracDeg(kmhFrac(3600/lo)),fracDeg(kmhFrac(3600/hi))));
   b.querySelector('.band').setAttribute('d',arcPath(86,fracDeg(paceFrac(lo)),fracDeg(paceFrac(hi))));
   const fresh=liveV!=null&&run&&run.state==='run'&&Date.now()-liveT<LIVE_STALE;
   const v=fresh?liveV:0, pace=fresh&&liveV>=2?3600/liveV:null;
-  const st=pace==null?null:Math.abs(pace-tp)<=PACE_TOL?'ok':pace<tp?'fast':'slow';
+  const st=pace==null?null:Math.abs(pace-tp)<=TOL?'ok':pace<tp?'fast':'slow';
   [a,b].forEach(g=>{if(st)g.dataset.g=st;else delete g.dataset.g});
   a.querySelector('.ndl').style.transform=`rotate(${fracDeg(kmhFrac(v))}deg)`;
   b.querySelector('.ndl').style.transform=`rotate(${fracDeg(pace==null?0:paceFrac(pace))}deg)`;
@@ -1881,22 +1982,23 @@ function renderMeters(){
   renderEta();
   const ms_=$('mState');ms_.className='gstate'+(st?' g-'+st:'');
   ms_.textContent=!run?'':run.state!=='run'?'一時停止中':
-    !fresh?'':st==null?'':st==='ok'?'目標の範囲内です':st==='fast'?`速すぎます（目標より${fmtDiff(tp-pace)}速い）`:`遅めです（目標より${fmtDiff(pace-tp)}遅い）`;
+    !fresh?'':st==null?'':st==='ok'?'ちょうど良いペース':st==='fast'?`速すぎます（目標より${fmtDiff(tp-pace)}速い）`:`遅めです（目標より${fmtDiff(pace-tp)}遅い）`;
 }
 
 /* ---------- 1kmごとのラップ ----------
    走っていた時間（一時停止を除く）で1kmごとのタイムを出し、目標ペースと比べて表示・読み上げる */
 const KEY_LAPV='joglog.lapvoice.v1';
 function lapVoiceOn(){try{return localStorage.getItem(KEY_LAPV)!=='0'}catch(e){return true}}   // 初期値はオン
-function lapJudge(sec){const d=sec-getTarget().pace;return Math.abs(d)<=PACE_TOL?['ok','目標どおり']:d<0?['fast',`目標より${fmtDiff(-d)}速い`]:['slow',`目標より${fmtDiff(d)}遅い`]}
+function lapJudge(sec){const t=getTarget(),d=sec-t.pace;return Math.abs(d)<=(t.tol||PACE_TOL)?['ok','目標どおり']:d<0?['fast',`目標より${fmtDiff(-d)}速い`]:['slow',`目標より${fmtDiff(d)}遅い`]}
 function onLap(km,tt){
   run.laps=run.laps||[];
   const sec=Math.round((tt-(run.lapT||0))/1000);run.laps.push(sec);run.lapT=tt;
+  run.lapJ=run.lapJ||[];run.lapJ[run.laps.length-1]=lapJudge(sec);
   if(lapVoiceOn()){const [,j]=lapJudge(sec);
-    speak(`${km}キロ。ラップ${Math.floor(sec/60)}分${sec%60?(sec%60)+'秒':'ちょうど'}。${j==='目標どおり'?'目標どおりです':j+'です'}`);
+    speakQ(`${km}キロ。ラップ${Math.floor(sec/60)}分${sec%60?(sec%60)+'秒':'ちょうど'}。${j==='目標どおり'?'目標どおりです':j+'です'}`);
     gSpokenAt=Date.now();   // ラップの読み上げを、ペース案内の声で途中で切らないように
   }
-  renderLaps();
+  renderLaps();renderSegPage();
 }
 function renderLaps(){
   const L=run&&run.laps||[];
@@ -1933,7 +2035,6 @@ if(!ART&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standal
 if(ART){
   document.body.classList.add('art');
   $('gpsChip').hidden=true;$('mapBtn').hidden=true;
-  document.querySelector('.tab[data-tab=meter]').hidden=true;
   $('ioHint').textContent='GitHub版の記録を取り込むときは、GitHub版の「履歴を書き出す」で保存したファイルを、ここで「履歴を読み込む」から選んでください。ここで書き出したファイルは、GitHub版でも読み込めます。同じ記録は重複しません。';
   cloudStart();
   if(window.claude&&typeof claude.use==='function')claude.use('sample').then(sm=>{if(sm)$('aiBox').hidden=false});
@@ -1965,7 +2066,6 @@ document.addEventListener('click',()=>{const d=$('dock');if(d&&!d.hidden&&d.clas
 document.addEventListener('pointerdown',()=>{const d=$('dock');if(d&&!d.hidden&&!d.classList.contains('collapsed'))dockShow()},true);
 document.addEventListener('keydown',()=>dockShow(),true);
 $('dockHandle').onclick=()=>dockShow();
-$('mVoice').onchange=e=>{$('gVoice').checked=e.target.checked;$('gVoice').onchange({target:$('gVoice')})};
 $('mMinus').onclick=()=>{adjTarget(-5);renderMeters()};$('mPlus').onclick=()=>{adjTarget(5);renderMeters()};
 $('cpLossM').onclick=()=>setLoss(getLoss()-30);$('cpLossP').onclick=()=>setLoss(getLoss()+30);
 $('mLossM').onclick=()=>{setLoss(getLoss()-30);renderMeters()};$('mLossP').onclick=()=>{setLoss(getLoss()+30);renderMeters()};
@@ -1981,40 +2081,339 @@ $('hereBtn').onclick=goHere;
 $('modeEnd').onclick=()=>setMode('end');
 $('modeIns').onclick=()=>setMode('ins');
 
+/* ==================== v17：今日・走行中のページ・メニュー（週）・振り返り ==================== */
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SPK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const KIND_LBL={rec:'回復',easy:'ゆっくり',long:'ロング',rp:'本番ペース',tempo:'ペース走',int:'スピード',race:'大会',gym:'筋トレ',rest:'休み'};
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},4000)}
+function speakQ(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.speak(u);gSpokenAt=Date.now()}catch(e){}}  // 前の声を切らずに続けて話す
+
+/* 文章の中のペース（6'50"〜7'10" や 7'30"以上 など）を、目標と許容幅（秒/km）にする */
+function paceRange(txt){
+  if(!txt)return null;
+  const ps=[...String(txt).matchAll(/(\d+)'(\d\d)"/g)].map(m=>+m[1]*60+ +m[2]);
+  if(!ps.length)return null;
+  if(/以上/.test(txt))return {pace:ps[0]+15,tol:15};
+  if(ps.length>=2&&/〜/.test(txt)){const a=Math.min(ps[0],ps[1]),b=Math.max(ps[0],ps[1]);return {pace:(a+b)/2,tol:Math.max(PACE_TOL,(b-a)/2)}}
+  return {pace:ps[0],tol:PACE_TOL};
+}
+function dayKind(x){if(!x)return 'rest';if(x.type==='rest')return /筋トレ/.test((x.detail||'')+x.title)?'gym':/回復/.test(x.title)?'rec':'rest';return x.type}
+/* メニュー1日分を、距離ごとの区間に分ける（ジョグ→本番ペース→ジョグ、ロング走のラストだけ上げる など） */
+function workoutSegs(x){
+  if(!x||x.type==='rest'||!plan)return [];
+  const D=raceKm(plan.settings), RP=plan.goal/D, det=x.detail||'', km=x.km;
+  const base=paceRange(det.split(/[。→]/)[0])||{pace:({easy:RP+70,long:RP+50,tempo:RP-15,int:RP-30,rp:RP,race:RP})[x.type]||RP+70,tol:PACE_TOL};
+  const mk=(a,b,kind,label,p)=>({a:Math.round(a*1000)/1000,b:Math.round(b*1000)/1000,kind,label,pace:p.pace,tol:p.tol});
+  const fastKind=p=>Math.abs(p.pace-RP)<=5?['rp','本番ペース']:p.pace<RP?['fast','速く']:['tempo','ややきつく'];
+  if(x.type==='race')return [mk(0,km,'rp','大会',{pace:RP,tol:PACE_TOL})];
+  const parts=det.split('→').map(t=>t.trim());
+  if(parts.length>=2){
+    const out=[];let at=0;
+    for(const p of parts){
+      let m=p.match(/^([\d.]+)kmジョグ/);
+      if(m){out.push(mk(at,at+ +m[1],'jog','ジョグ',{pace:RP+75,tol:30}));at+= +m[1];continue}
+      m=p.match(/([\d.]+)kmを(.+?)で走り、(\d+)mジョグでつなぐ\s*[×x](\d+)本/)||p.match(/([\d.]+)kmを(.+)/);
+      if(!m)continue;
+      const d=+m[1], pr=paceRange(m[2])||{pace:RP,tol:PACE_TOL}, [k,l]=fastKind(pr), n=m[4]?+m[4]:1, rec=m[3]?+m[3]/1000:0;
+      for(let i=0;i<n;i++){out.push(mk(at,at+d,k,l,pr));at+=d;if(i<n-1&&rec){out.push(mk(at,at+rec,'jog','つなぎ',{pace:RP+90,tol:45}));at+=rec}}
+    }
+    if(out.length)return out;
+  }
+  const fin=det.match(/最後の([\d.]+)kmだけ(\d+'\d\d")/);
+  if(fin&&+fin[1]<km){const f=+fin[1];return [mk(0,km-f,'easy','ゆっくり',base),mk(km-f,km,'rp','本番ペース',paceRange(fin[2]))]}
+  return [mk(0,km,'easy','ゆっくり',base)];
+}
+const todayDay=()=>plan?plan.days.find(x=>x.d===ymd(new Date())):null;
+let segCache={k:null,v:[]};   // 同じ区間のオブジェクトを使い回す（今の区間を見分けるため）
+const todaySegs=()=>{const x=todayDay(),k=x?[x.d,plan.made,plan.goal,x.km,x.detail].join('|'):'';if(segCache.k!==k)segCache={k,v:workoutSegs(x)};return segCache.v};
+function curSeg(){const sg=todaySegs();if(!sg.length)return null;const km=run?run.dist/1000:0;return sg.find(s=>km<s.b)||sg[sg.length-1]}
+const segRange=s=>s.kind==='rp'||s.kind==='fast'||s.kind==='tempo'?fmtPace(s.pace):`${fmtPace(s.pace-s.tol)}〜${fmtPace(s.pace+s.tol)}`;
+
+/* 区間の切り替えを声で知らせる（500m手前と、切り替わった時） */
+function segCues(){
+  if(!run||run.state!=='run'||!lapVoiceOn())return;
+  const sg=todaySegs();if(!sg.length)return;
+  const km=run.dist/1000;run.said=run.said||{};
+  const mark=k=>{run.said[k]=1;save(KEY_CUR,run)};
+  sg.forEach((s,i)=>{const nx=sg[i+1];
+    if(nx&&nx.kind!==s.kind){
+      if(s.b-s.a>0.9&&km>=s.b-0.5&&km<s.b&&!run.said['p'+i]){mark('p'+i);speakQ(`あと500メートルで${nx.label}です。1キロ${fmtPaceSpeak(nx.pace)}に${nx.pace<s.pace?'上げる':'落とす'}準備をしましょう`)}
+      if(km>=s.b&&!run.said['s'+i]){mark('s'+i);resetGuide(false);speakQ(`${nx.label}に入ります。目標は1キロ${fmtPaceSpeak(nx.pace)}です`)}
+    }else if(!nx&&km>=s.b&&!run.said.end){mark('end');speakQ(`今日のメニュー、${kmLabel(s.b)}キロを走りきりました。お疲れさまでした`)}
+  });
+}
+function renderSegChip(){
+  const el=$('mSeg');if(!el)return;
+  const sg=todaySegs();if(!sg.length){el.hidden=true;return}
+  const s=curSeg(), km=run?run.dist/1000:0, x=todayDay();
+  el.hidden=false;el.className='segchip k-'+s.kind;
+  el.textContent=sg.length>1?`${s.label}・あと${Math.max(0,s.b-km).toFixed(1)}km`:`${KIND_LBL[x.type]||'今日'} ${kmLabel(s.b)}km・あと${Math.max(0,s.b-km).toFixed(1)}km`;
+}
+function renderSegPage(){
+  if(!$('sgList'))return;
+  const sg=todaySegs(), km=run?run.dist/1000:0, cur=curSeg();
+  $('sgKm').textContent=sg.length?`${km.toFixed(2)} / ${kmLabel(sg[sg.length-1].b)} km`:`${km.toFixed(2)} km`;
+  $('sgList').hidden=!sg.length;
+  $('sgList').innerHTML=sg.map((s,i)=>{const done=run&&km>=s.b, now=run&&s===cur&&!done, pr=Math.max(0,Math.min(1,(km-s.a)/(s.b-s.a)));
+    return `<div class="sgi k-${s.kind}${now?' cur':''}${done?' done':''}"><div class="h"><b class="k-${s.kind}">${s.label} ${kmLabel(s.a)}〜${kmLabel(s.b)}km</b><span>${segRange(s)}</span></div>`+
+      `<div class="bar"><i style="width:${(pr*100).toFixed(0)}%"></i></div><div class="s">${done?'完了':now?`あと ${(s.b-km).toFixed(1)}km`:'これから'}</div></div>`}).join('');
+  const v=$('sgVoice'), i=sg.indexOf(cur), nx=sg[i+1];
+  if(cur&&nx&&nx.kind!==cur.kind&&lapVoiceOn()){v.hidden=false;
+    v.innerHTML=`${SPK_SVG}<div><div class="k">次の音声案内・${kmLabel(Math.max(cur.a,cur.b-0.5))}km</div><div class="t">「あと500mで${esc(nx.label)}です。${fmtPace(nx.pace)}に${nx.pace<cur.pace?'上げる':'落とす'}準備をしましょう」</div></div>`}
+  else v.hidden=true;
+  const L=run&&run.laps||[], J=run&&run.lapJ||[];
+  $('lapTbl').innerHTML='<div class="lh"><span>ラップ</span><span>目標との差</span></div>'+(L.length?L.map((sec,k)=>{const j=J[k]||lapJudge(sec);
+    return `<div class="lr"><span class="n">${k+1}km</span><span class="p">${fmtPace(sec)}</span><span class="j ${j[0]}">${j[0]==='ok'?'範囲内':j[1].replace('目標より','')}</span></div>`}).reverse().join(''):'<div class="empty">1km走るごとに、ここに並びます</div>');
+}
+
+/* 練習の時期（回復・基礎・強化・調整） */
+function phaseList(){
+  if(!plan||!plan.days.length)return [];
+  const days=plan.days, race=plan.settings.race, R=parseYmd(race), taper=ymd(addDays(R,-13));
+  const nx=d=>ymd(addDays(parseYmd(d),1)), pv=d=>ymd(addDays(parseYmd(d),-1));
+  const recEnd=days.filter(x=>/回復/.test(x.title)).map(x=>x.d).filter(d=>d<taper).pop();
+  const fq=days.find(x=>['rp','tempo','int'].includes(x.type)&&x.d<taper);
+  const out=[], push=(n,c,a,b)=>{if(a<=b)out.push({n,c,a,b})};
+  let at=days[0].d;
+  if(recEnd){push('回復','rec',at,recEnd);at=nx(recEnd)}
+  if(fq&&fq.d>at){push('基礎','base',at,pv(fq.d));at=fq.d}
+  push('強化','build',at,pv(taper));if(at<taper)at=taper;
+  push('調整','taper',at,race);
+  return out;
+}
+function phaseOf(d){const p=phaseList().find(p=>d>=p.a&&d<=p.b);return p?p.n:''}
+const monOf=d=>addDays(d,-((d.getDay()+6)%7));
+
+/* ---------- 今日 ---------- */
+function renderToday(){
+  if(!$('tCard'))return;
+  const td=ymd(new Date()), today=parseYmd(td), act=actualByDay();
+  const left=plan?daysBetween(today,parseYmd(plan.settings.race)):null, ph=plan?phaseOf(td):'';
+  $('tDate').textContent=mdw(today)+(plan&&left>=0?`・${left<=6?'本番週':ph?ph+'期':''}`:'');
+  $('tCount').innerHTML=plan&&left>0?`大会まで<b>${left}</b>日`:plan&&left===0?'<b>今日は大会</b>':'';
+  const x=todayDay();let h='';
+  if(!plan)h='<div class="trest">メニューがありません</div><div class="tdet">「設定」タブで大会の日を入れると、練習メニューを作ります。</div>';
+  else if(left<0)h='<div class="trest">お疲れさまでした</div><div class="tdet">次の大会の日を「設定」タブに入れると、新しいメニューを作ります。</div>';
+  else if(!x||x.type==='rest'){
+    const k=dayKind(x), gm=x&&(x.detail||'').match(/筋トレ（(.+?)）を?(\d+分)?/);
+    h=`<div class="tchip"><span class="chip k-${k}">${KIND_LBL[k]}</span></div><div class="trest">${!x?'今日は予定なし':k==='gym'?`筋トレ ${gm&&gm[2]?gm[2]:'15分'}`:k==='rec'?'休んで回復':esc(x.title==='休養'?'休養日':x.title)}</div>`+
+      (x?`<div class="tdet">${esc(k==='gym'&&gm?gm[1]+'。'+x.detail.split('。')[0]:x.detail)}</div>`:'');
+    if(x){const a=act[td]||0;if(a>0)h+=`<div class="tdone">今日は ${a.toFixed(1)}km 走りました</div>`}
+    const n=plan.days.find(y=>y.d>td&&y.type!=='rest');
+    if(n)h+=`<div class="tnext">次の練習：${mdw(parseYmd(n.d))} ${esc(n.title)}</div>`;
+  }else{
+    const sg=workoutSegs(x), mins=Math.round(sg.reduce((a,s)=>a+(s.b-s.a)*s.pace,0)/60);
+    h=`<div class="tchip"><span class="chip k-${x.type}">${KIND_LBL[x.type]||''}</span><span>約${mins>=60?Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':''):mins+'分'}</span></div>`+
+      `<div class="tkm"><b>${kmLabel(x.km)}</b><span>km</span></div>`;
+    if(sg.length>1)h+=`<div class="sbar" aria-hidden="true">${sg.map(s=>`<i class="k-${s.kind}" style="flex:${(s.b-s.a).toFixed(2)}"></i>`).join('')}</div>`;
+    if(sg.length<=3)h+=`<div class="slines">${sg.map(s=>`<div><b class="k-${s.kind}">${sg.length>1?`${kmLabel(s.a)}〜${kmLabel(s.b)}km`:s.label}</b> <span>${sg.length>1?s.label+' ':''}${segRange(s)}</span></div>`).join('')}</div>`;
+    else h+=`<div class="tdet">${esc(x.detail)}</div>`;
+    const extra=(x.detail||'').split(/[。]/).filter(t=>t&&!/['"→]/.test(t)&&!/最後の/.test(t)).join('。');
+    if(sg.length<=3&&extra)h+=`<div class="tdet">${esc(extra)}</div>`;
+    const st=dayStatus(x,act,td);
+    if(st.c==='s-ok')h+=`<div class="tdone">✓ 達成しました（${(act[td]||0).toFixed(1)}km）</div>`;
+    else if(st.c==='s-part')h+=`<div class="tdone">今日は ${(act[td]||0).toFixed(1)}km 走りました</div>`;
+    else if(lapVoiceOn()){const i=sg.findIndex((s,k)=>sg[k+1]&&sg[k+1].kind!==s.kind);
+      h+=`<div class="tvoice">${SPK_SVG}<span>${i>=0?`${kmLabel(sg[i].b)}km地点で「${esc(sg[i+1].label)}に入ります」と音声でお知らせします。`:'1kmごとのラップを音声でお知らせします。'}</span></div>`}
+  }
+  $('tCard').innerHTML=h;
+  // 今週
+  const mon=monOf(today);let pl=0,dn=0,wh='';
+  for(let i=0;i<7;i++){const d=addDays(mon,i),k=ymd(d),y=plan&&plan.days.find(z=>z.d===k),kd=dayKind(y);
+    if(y&&y.type!=='rest')pl+=y.km;if(k<=td)dn+=act[k]||0;
+    const st=y?dayStatus(y,act,td):{c:''}, isT=k===td;
+    const lbl=!y?'—':y.type==='race'?'大会':y.type!=='rest'?kmLabel(y.km):kd==='gym'?'筋':kd==='rec'?'回':'休';
+    const mk=isT&&st.c!=='s-ok'?'今日':st.c==='s-ok'?'✓':st.c==='s-part'?'△':'';
+    wh+=`<div class="tday${kd==='rest'||kd==='gym'||kd==='rec'?' rest':''}${isT?' now':''}"><span class="w">${DOW[d.getDay()]}</span><span class="km">${lbl}</span><span class="mk">${mk}</span></div>`}
+  $('tWeek').innerHTML=wh;
+  $('tWeekSum').innerHTML=`今週 <b>${dn.toFixed(1)}</b> / ${pl.toFixed(1)} km`;
+  const c=$('tCoach');c.hidden=!coachTop||!plan||left<0;if(!c.hidden)c.innerHTML=coachTop.html;
+  const tg=getTarget(), tol=tg.tol||PACE_TOL;
+  $('tStartBtn').classList.toggle('quiet',!!plan&&left>=0&&(!x||x.type==='rest'));
+  $('tStartSub').textContent=`目標 ${fmtPace(tg.pace-tol)}〜${fmtPace(tg.pace+tol)}/km は自動で設定されます`;
+}
+/* 今日の画面の大きなスタート。長押し（約0.8秒）で始まる */
+function bindStartHold(el){
+  let t=0;
+  const begin=()=>{if(t||run)return;el.classList.add('holding');t=setTimeout(()=>{t=0;el.classList.remove('holding');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}start()},HOLD_MS)};
+  const end=()=>{if(!t)return;clearTimeout(t);t=0;el.classList.remove('holding');toast('長押しでスタートします')};
+  el.addEventListener('pointerdown',ev=>{if(ev.button>0)return;try{el.setPointerCapture(ev.pointerId)}catch(_){}begin()});
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
+  el.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ev.repeat){ev.preventDefault();begin()}});
+  el.addEventListener('keyup',ev=>{if(ev.key==='Enter'||ev.key===' ')end()});
+  el.addEventListener('contextmenu',ev=>ev.preventDefault());
+}
+
+/* ---------- メニュー（1週間ずつ） ---------- */
+function renderPlan(){
+  if(!$('pDays'))return;
+  if(!plan||!plan.days.length){$('pBasis').textContent='「設定」タブで大会の日を入れると、練習メニューを作ります。';$('pPhase').innerHTML='';$('pDays').innerHTML='';$('pWkLbl').textContent='';$('pWkSum').textContent='';$('pPrev').disabled=$('pNext').disabled=true;return}
+  const set=plan.settings, td=ymd(new Date()), today=parseYmd(td), race=parseYmd(set.race), D=raceKm(set), act=actualByDay();
+  $('pBasis').textContent=`${raceName(D)} ${mdw(race)}・目標 ${fmtHMS(plan.goal)}（${fmtPace(plan.goal/D)}/km）`+(set.cutoff?`・制限 ${fmtHMS(set.cutoff)}`:'');
+  const first=parseYmd(plan.days[0].d), total=daysBetween(first,race)+1, phs=phaseList();
+  const pos=Math.max(0,Math.min(100,(daysBetween(first,today)+0.5)/total*100));
+  $('pPhase').innerHTML=`<div class="phbar">${phs.map(p=>`<div class="ph-${p.c}" style="flex:${daysBetween(parseYmd(p.a),parseYmd(p.b))+1}">${p.n}</div>`).join('')}</div>`+
+    (today>=first&&today<=race?`<div class="phmark"><span style="left:${pos.toFixed(1)}%;transform:translateX(-${pos<8?0:pos>92?100:50}%)">▲ 今日</span></div>`:'');
+  const w0=monOf(first), w1=monOf(race);
+  if(planWk==null){const m=monOf(today);planWk=ymd(m<w0?w0:m>w1?w1:m)}
+  const mon=parseYmd(planWk), sun=addDays(mon,6);
+  $('pPrev').disabled=mon<=w0;$('pNext').disabled=mon>=w1;
+  const wph=race>=mon&&race<=sun?'本番週':(phaseOf(ymd(mon<first?first:mon))||'')+'期';
+  $('pWkLbl').textContent=`${mon.getMonth()+1}/${mon.getDate()}〜${sun.getMonth()+1}/${sun.getDate()}・${wph}`;
+  let pl=0,dn=0,rows='';
+  for(let i=0;i<7;i++){const d=addDays(mon,i),k=ymd(d),x=plan.days.find(y=>y.d===k),kd=dayKind(x);
+    if(x&&x.type!=='rest')pl+=x.km;dn+=act[k]||0;
+    const gm=x&&(x.detail||'').match(/筋トレ（(.+?)）を?(\d+分)?/);
+    const title=!x?'—':kd==='gym'?`筋トレ ${gm&&gm[2]?gm[2]:'15分'}`:x.type==='rest'?(x.title==='休養'?'休養':x.title):x.title;
+    const sub=!x?'':kd==='gym'&&gm?gm[1]:x.detail;
+    const st=x?dayStatus(x,act,td):{c:'',t:''}, isT=k===td;
+    const mk=st.c==='s-ok'?'✓':st.c==='s-part'?'△':isT?'今日':st.c==='s-miss'&&x&&x.type!=='rest'?'−':'';
+    rows+=`<div class="drow${isT?' now':''}"><div class="dd"><small>${d.getMonth()+1}/${d.getDate()}</small><b>${DOW[d.getDay()]}</b></div>`+
+      `<span class="chip k-${kd}">${KIND_LBL[kd]}</span><div class="tx"><b>${esc(title)}</b><span>${esc(sub)}</span></div><span class="mk ${st.c}">${mk}</span></div>`}
+  $('pWkSum').textContent=`${dn.toFixed(1)} / ${pl.toFixed(1)} km`;
+  $('pDays').innerHTML=rows;
+  $('pDays').querySelectorAll('.drow').forEach(r=>r.onclick=()=>r.classList.toggle('open'));
+}
+
+/* ---------- 記録の一覧と、1回ごとの振り返り ---------- */
+function recTitle(r){
+  const x=plan&&plan.days.find(y=>y.d===ymd(new Date(r.start)));
+  if(x&&x.type!=='rest')return x.title;
+  if(plan&&r.dist>=raceKm(plan.settings)*850)return raceName(raceKm(plan.settings))+'の距離';
+  return '';
+}
+function listHist(){
+  const ul=$('hist');ul.innerHTML='';
+  if(!history.length){ul.innerHTML='<li class="empty" style="display:block">まだ記録はありません。</li>';$('total').textContent='';return}
+  const tot=history.reduce((a,r)=>a+r.dist,0);
+  $('total').textContent=`${history.length}回・合計 ${(tot/1000).toFixed(2)} km`;
+  history.forEach(r=>{
+    const li=document.createElement('li'), d=new Date(r.start), t=recTitle(r);
+    li.className='hr';li.tabIndex=0;li.setAttribute('role','button');
+    li.innerHTML=`<div class="n"><b>${(r.dist/1000).toFixed(2)}</b> km<span class="t">${fmtT(r.ms)}</span></div><span class="go" aria-hidden="true">›</span>`+
+      `<div class="d"><span>${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}${t?'・'+esc(t):''}</span><span>ペース <b>${fmtP(r.ms,r.dist)}</b>/km${r.manual?'<span class="tag">あとから</span>':''}${r.edited?'<span class="tag">編集済み</span>':''}</span></div>`;
+    li.onclick=()=>openDetail(r);li.onkeydown=e=>{if(e.key==='Enter')openDetail(r)};
+    ul.appendChild(li);
+  });
+}
+function openDetail(r){detailRec=r;$('dMenu').hidden=true;$('dMore').setAttribute('aria-expanded','false');showView('detail')}
+/* 1kmごとのタイム（秒）。100mごとの速さから計算し、合計が記録の時間に合うようにそろえる */
+function kmSplits(r){
+  const pf=speedProfile(r);if(!pf)return null;
+  const t=pf.v.map(v=>360/Math.max(v,0.5)), est=t.reduce((a,b)=>a+b,0);
+  const real=r.ms/1000*Math.min(1,t.length*100/Math.max(1,r.dist)), f=est>0?real/est:1, out=[];
+  for(let k=0;k+10<=t.length;k+=10)out.push(t.slice(k,k+10).reduce((a,b)=>a+b,0)*f);
+  return out;
+}
+function detailRef(r){
+  const x=plan&&plan.days.find(y=>y.d===ymd(new Date(r.start)));
+  if(x&&x.type!=='rest'){const sg=workoutSegs(x), m=sg.find(s=>s.kind==='rp'||s.kind==='fast')||sg[0];if(m)return {pace:m.pace,tol:m.tol,label:'目標',segs:sg}}
+  if(plan&&r.dist>=raceKm(plan.settings)*850)return {pace:plan.goal/raceKm(plan.settings),tol:PACE_TOL,label:'目標'};
+  return {pace:r.ms/r.dist,tol:PACE_TOL,label:'平均'};
+}
+function renderDetail(){
+  const r=detailRec;if(!r||!history.includes(r)){detailRec=null;showView('log');return}
+  if(detailMap){detailMap.m.remove();detailMap=null}$('dMap').innerHTML='';$('dRoute').textContent='ルートを見る';
+  const d=new Date(r.start), t=recTitle(r), ref=detailRef(r);
+  $('dTitle').textContent=`${mdw(d)}${t?' '+t:''}`;
+  const tile=(k,v)=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $('dStats').innerHTML=tile('距離',(r.dist/1000).toFixed(2))+tile('時間',fmtT(r.ms))+tile('平均',fmtP(r.ms,r.dist));
+  const sp=kmSplits(r), has=!!(sp&&sp.length>=2);
+  const tAt=i=>ref.segs?(ref.segs.find(s=>i+0.5<s.b)||ref.segs[ref.segs.length-1]):ref;
+  const cls=(p,i)=>{const g=tAt(i),df=p-g.pace;return df<-g.tol?'c-fast':df<=g.tol?'c-ok':df<60?'c-slow':'c-vslow'};
+  $('dChartBox').hidden=!has;$('dParts').hidden=!(has&&sp.length>=3);$('dNote').hidden=true;
+  if(has){
+    const base=ref.pace-40, top=Math.max(...sp,ref.pace+60), H=126;
+    $('dChart').innerHTML=`<div class="ref"></div><span class="rl">${ref.label} ${fmtPace(ref.pace)}</span>`+
+      sp.map((p,i)=>`<i class="${cls(p,i)}" style="height:${Math.max(4,Math.round((p-base)/(top-base)*H))}px" title="${i+1}km ${fmtPace(p)}"></i>`).join('');
+    $('dChart').setAttribute('role','img');$('dChart').setAttribute('aria-label',`1kmごとのペース：${sp.map((p,i)=>`${i+1}km ${fmtPace(p)}`).join('、')}`);
+    const n=sp.length, ticks=[...new Set([1,Math.round(n/4),Math.round(n/2),Math.round(n*3/4),n])].filter(v=>v>=1);
+    $('dAxis').innerHTML=ticks.map((v,i)=>`<span>${v}${i?'':'km'}</span>`).join('');
+    document.querySelector('#dChartBox .slegend span').lastChild.textContent=`${ref.label}±${Math.round(ref.tol)}秒`;
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    if(n>=3){
+      const a=Math.round(n/3), b=Math.round(n*2/3), parts=[[0,a,`0〜${a}km`],[a,b,`${a}〜${b}km`],[b,n,`${b}km〜ゴール`]];
+      $('dParts').innerHTML=parts.map(([i,j,l])=>{const p=avg(sp.slice(i,j)),g=avg(sp.slice(i,j).map((_,k)=>tAt(i+k).pace)),df=p-g;
+        const c=Math.abs(df)<=ref.tol?'ok':df>0?'slow':'fast';
+        return `<div class="dpr"><span>${l}</span><b>${fmtPace(p)}</b><span class="${c}">${c==='ok'?ref.label+'どおり':(df>0?'+':'−')+fmtDiff(Math.abs(df))}</span></div>`}).join('');
+    }
+    // 失速した地点
+    let k=sp.findIndex((p,i)=>i>=2&&p>tAt(i).pace+45&&avg(sp.slice(i))>tAt(i).pace+30);
+    const note=$('dNote');
+    if(k>0){note.hidden=false;note.textContent=`${k}kmまでは平均 ${fmtPace(avg(sp.slice(0,k)))}/km。${k+1}km以降は ${fmtPace(avg(sp.slice(k)))}/km に落ちています。`+(ref.label==='目標'?'ロング走で距離に脚を慣らすと、後半の失速が減ります。':'')}
+    else if(n>=5&&sp.every((p,i)=>Math.abs(p-tAt(i).pace)<=tAt(i).tol+5)){note.hidden=false;note.textContent=`最後まで${ref.label}ペースの範囲で走れました。`}
+  }
+  const hasPts=!!(r.pts&&r.pts.length>1);
+  $('dRoute').hidden=!hasPts;$('dGpx').hidden=ART||!hasPts;
+  $('dRoute').onclick=()=>{
+    if($('dMap').firstChild){if(detailMap){detailMap.m.remove();detailMap=null}$('dMap').innerHTML='';$('dRoute').textContent='ルートを見る';return}
+    $('dRoute').textContent='ルートを閉じる';
+    if(mapReady){const el=document.createElement('div');el.className='rmap';$('dMap').appendChild(el);detailMap=makeRouteMap(el);setRoute(detailMap,r.pts,false)}
+    else{const cv=document.createElement('canvas');$('dMap').appendChild(cv);drawRoute(cv,r.pts,'')}
+  };
+  $('dGpx').onclick=()=>exportGpx(r);
+  const m=$('dMenu');m.innerHTML='';
+  const b=(t,cls,fn)=>{const e=document.createElement('button');e.type='button';e.textContent=t;if(cls)e.className=cls;e.onclick=fn;m.appendChild(e)};
+  b('編集','',()=>{showView('log');openManual(r)});
+  b('削除','danger',()=>{m.innerHTML='';b('この記録を削除する','danger',()=>{const i=history.indexOf(r);if(i>=0){if(mEdit===r)closeManual();history.splice(i,1);save(KEY_H,history)}detailRec=null;showView('log');renderHist()});b('やめる','',()=>{m.hidden=true;renderDetail()})});
+}
+
 // 途中で閉じても続きから再開できるように
 if(ART)run=null;
 if(run){if(run.state==='run'){startWatch();lock()}$('msg').textContent='前回の記録の続きです。'}
 render();
 
 /* ---------- 下部タブで画面を切り替える ---------- */
-const VIEWS={meter:'メーター',run:'走る',plan:'練習メニュー',coach:'コーチのアドバイス',log:'記録'}, KEY_VIEW='joglog.view.v1';
-let view=null;
+const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
 function showView(v){
-  if(!VIEWS[v]||(ART&&v==='meter'))v=ART?'plan':'run';
+  v=VIEW_ALIAS[v]||v;if(!VIEWS[v])v='today';
+  if(v==='today'&&run&&!ART)v='meter';        // 走っている間は「今日」＝走行中の画面
+  if(ART&&v==='meter')v='today';
+  if(v==='detail'&&!detailRec)v='log';
   const changed=v!==view;view=v;
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
-  document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+  const tab={meter:'today',detail:'log'}[v]||v;
+  document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===tab)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   $('viewTitle').textContent=VIEWS[v];
-  $('gpsChip').hidden=ART||(v!=='run'&&v!=='meter');
-  const dockOn=!ART&&(v==='run'||v==='meter');$('dock').hidden=!dockOn;document.body.classList.toggle('dock-on',dockOn);
+  document.querySelector('header').hidden=v==='detail';
+  $('gpsChip').hidden=ART||(v!=='today'&&v!=='meter');
+  document.body.classList.toggle('vm',v==='meter');
+  const dockOn=!ART&&v==='meter';$('dock').hidden=!dockOn;document.body.classList.toggle('dock-on',dockOn);
   if(dockOn)dockShow();else{clearTimeout(dockT);$('dock').classList.remove('collapsed');document.querySelector('.tabbar').classList.remove('collapsed')}
-  try{localStorage.setItem(KEY_VIEW,v)}catch(e){}
+  try{if(v!=='detail')localStorage.setItem(KEY_VIEW,v)}catch(e){}
   try{window.history.replaceState(null,'','#'+v)}catch(e){}  // history はこのアプリでは走行記録の名前なので window. を付ける
   if(changed)window.scrollTo(0,0);
   // 隠れていた間は大きさが0なので、表示してから描き直す
-  if(v==='meter')renderMeters();
-  if(v==='run'){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0)}
+  if(v==='meter'){renderMeters();renderSegPage();pagerSync()}
+  if(v==='today')renderToday();
   if(v==='plan')renderPlan();
-  if(v==='coach')renderCoach();
+  if(v==='log')renderCoach();
+  if(v==='detail')renderDetail();
+  if(v==='set'&&changed)fillPlanForm();
 }
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showView(t.dataset.tab));
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS[h]&&h!==view)showView(h)});
-{ // 最初の画面：URLの指定 → 記録中なら「走る」 → 前回見ていた画面
-  const h=location.hash.slice(1);let last=null;try{last=localStorage.getItem(KEY_VIEW)}catch(e){}
-  showView(VIEWS[h]?h:(run?(last==='meter'?'meter':'run'):last));
+/* 走行中の画面は横スワイプで ペース／区間とラップ／地図 を切り替える */
+let pgT=0;
+function pagerSync(){
+  const p=$('pager'),i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth+16));
+  document.querySelectorAll('#pDots i').forEach((e,k)=>e.classList.toggle('on',k===i));
+  if(i===1)renderSegPage();
+  if(i===2){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0)}
+}
+$('pager').addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(pagerSync,80)},{passive:true});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab==='plan'&&view==='plan'){planWk=null;renderPlan()}showView(t.dataset.tab)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS[VIEW_ALIAS[h]||h]&&h!==view)showView(h)});
+$('pPrev').onclick=()=>{planWk=ymd(addDays(parseYmd(planWk),-7));renderPlan()};
+$('pNext').onclick=()=>{planWk=ymd(addDays(parseYmd(planWk),7));renderPlan()};
+$('dBack').onclick=()=>showView('log');
+$('dMore').onclick=()=>{const m=$('dMenu');m.hidden=!m.hidden;$('dMore').setAttribute('aria-expanded',String(!m.hidden))};
+bindStartHold($('tStartBtn'));
+{ // 最初の画面：記録中なら走行中の画面 → URLの指定 → 今日
+  const h=location.hash.slice(1);
+  showView(run?'meter':(VIEWS[VIEW_ALIAS[h]||h]&&h!=='detail'&&h!=='meter'?h:'today'));
 }
 let shownDay=new Date().toDateString();
-tick=setInterval(()=>{renderLive();const d=new Date().toDateString();if(d!==shownDay){shownDay=d;renderPlan();renderCoach()}},1000);
+tick=setInterval(()=>{renderLive();const d=new Date().toDateString();if(d!==shownDay){shownDay=d;renderPlan();renderCoach();renderToday()}},1000);
 window.addEventListener('resize',()=>{draw();renderCoach()});
 // 画面のライト／ダークが切り替わったら、色を合わせて描き直す
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();renderCoach();document.querySelectorAll('#hist li').forEach(li=>{if(li.querySelector('.rt'))closeRoute(li)})})}catch(e){}
