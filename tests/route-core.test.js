@@ -272,3 +272,155 @@ test('scoreRoute：signalsPerKmはlengthM/1000で計算', () => {
   const r = R.scoreRoute(ROUTE, { signals: [[LAT + north(100), LNG]] });
   near(r.signalsPerKm, 1 / (R.pathLength(ROUTE.coords) / 1000), 1e-9, 'signalsPerKm exact');
 });
+
+// ---- 差し戻し1回目：mutate 生き残り対策（期待値は仕様と手計算から決定） ----
+
+test('haversine：90度差は R·π/2（1-s の符号を固定）', () => {
+  near(R.haversine([0, 0], [90, 0]), 6371000 * Math.PI / 2, 0.01, '90度');
+});
+
+test('samplePath：長さ0（同一2点）でも始点を必ず含む', () => {
+  const s = R.samplePath([[LAT, LNG], [LAT, LNG]], 50);
+  assert.equal(s.length, 1);
+  assert.deepEqual(s[0], [LAT, LNG]);
+});
+
+test('samplePath：曲がり角をまたぐ区間内の点（第1区間の50m）', () => {
+  const coords = [[LAT, LNG], [LAT + north(60), LNG], [LAT + north(60), LNG + east(60)]];
+  const s = R.samplePath(coords, 50);
+  assert.equal(s.length, 3);
+  near(R.haversine(s[1], [LAT + north(50), LNG]), 0, 0.01, '第1区間の50m');
+});
+
+test('samplePath：南進・西進・斜め・逆順でも距離と位置が正しい', () => {
+  const south = R.samplePath([[LAT, LNG], [LAT - north(100), LNG]], 50);
+  near(R.haversine(south[1], [LAT - north(50), LNG]), 0, 0.1, '南進50m');
+  near(R.haversine(south[2], [LAT - north(100), LNG]), 0, 0.1, '南進100m');
+
+  const west = R.samplePath([[LAT, LNG], [LAT, LNG - east(100)]], 50);
+  near(R.haversine(west[1], [LAT, LNG - east(50)]), 0, 0.1, '西進50m');
+
+  const diag = R.samplePath([[LAT, LNG], [LAT + north(300), LNG], [LAT + north(300), LNG + east(400)]], 50);
+  near(R.haversine(diag[6], [LAT + north(300), LNG]), 0, 0.1, '角は300m');
+  near(R.haversine(diag[10], [LAT + north(300), LNG + east(200)]), 0, 0.1, '斜め後は500m');
+
+  const back = R.samplePath([[LAT + 0.009, LNG], [LAT, LNG]], 50);
+  near(R.haversine(back[1], [LAT + 0.009 - north(50), LNG]), 0, 0.1, '逆順50m');
+});
+
+test('pointSegDist：水平な線分への縦距離30m（x方向の符号）', () => {
+  const a = [LAT, LNG], b = [LAT, LNG + east(100)];
+  const p = [LAT + north(30), LNG + east(50)];
+  near(R.pointSegDist(p, a, b), 30, 0.05, '水平線分の真上30m');
+});
+
+test('pointSegDist：係数 6371000·π/180 に一致（東へ100m）', () => {
+  const a = [LAT - north(50), LNG], b = [LAT + north(50), LNG];
+  const p = [LAT, LNG + east(100)];
+  near(R.pointSegDist(p, a, b), 100, 0.01, '100m');
+});
+
+test('pointInPolygon：斜めの辺でも内外を正しく判定', () => {
+  const diamond = [
+    [LAT, LNG],
+    [LAT + 0.001, LNG + 0.001],
+    [LAT + 0.002, LNG],
+    [LAT + 0.001, LNG - 0.001],
+  ];
+  assert.equal(R.pointInPolygon([LAT + 0.0009, LNG + 0.0005], diamond), true, '下側の内側');
+  assert.equal(R.pointInPolygon([LAT + 0.0015, LNG], diamond), true, '上側の内側');
+  assert.equal(R.pointInPolygon([LAT + 0.0009, LNG + 0.0015], diamond), false, '右の外側');
+  assert.equal(R.pointInPolygon([LAT + 0.0009, LNG - 0.0015], diamond), false, '左の外側');
+});
+
+test('pointInPolygon：3頂点の三角形も判定できる', () => {
+  const tri = [[LAT, LNG], [LAT + 0.002, LNG + 0.002], [LAT + 0.002, LNG - 0.002]];
+  assert.equal(R.pointInPolygon([LAT + 0.001, LNG], tri), true, '内側');
+  assert.equal(R.pointInPolygon([LAT - 0.001, LNG], tri), false, '下の外側');
+});
+
+test('scoreRoute：境界の内側(19.5m/49.5m/14.5m)は含む', () => {
+  assert.equal(R.scoreRoute(ROUTE, { ways: [{ tags: { highway: 'footway' }, coords: line(19.5) }] }).pathRatio, 1, 'way 19.5m');
+  assert.ok(R.scoreRoute(ROUTE, { waters: [line(49.5)] }).greenRatio > 0.9, 'water 49.5m');
+  assert.equal(R.scoreRoute(ROUTE, { signals: [[LAT + north(100), LNG + east(14.5)]] }).signals, 1, 'signal 14.5m');
+});
+
+test('scoreRoute：境界の外側(20.5m/50.5m/15.5m)は含まない', () => {
+  const way = R.scoreRoute(ROUTE, { ways: [{ tags: { highway: 'footway' }, coords: line(20.5) }] });
+  assert.equal(way.pathRatio, 0, 'way 20.5m');
+  assert.equal(way.score, 40);
+  const water = R.scoreRoute(ROUTE, { waters: [line(50.5)] });
+  assert.equal(water.greenRatio, 0, 'water 50.5m');
+  assert.equal(water.score, 40);
+  const sig = R.scoreRoute(ROUTE, { signals: [[LAT + north(100), LNG + east(15.5)]] });
+  assert.equal(sig.signals, 0, 'signal 15.5m');
+  assert.equal(sig.score, 40);
+});
+
+test('rankRoutes：scoreも目標差も同じなら元の順（安定）', () => {
+  const list = [
+    { id: 'x', score: 50, lengthM: 4000 },
+    { id: 'y', score: 50, lengthM: 4000 },
+  ];
+  assert.deepEqual(R.rankRoutes(list, 4000).map(o => o.id), ['x', 'y']);
+});
+
+const fs = require('node:fs');
+const vm = require('node:vm');
+const nodePath = require('node:path');
+
+test('ブラウザ読み込み：module が無いとき global に JogRoute が出る', () => {
+  const code = fs.readFileSync(nodePath.join(__dirname, '..', 'route-core.js'), 'utf8');
+  const sandbox = {};
+  vm.runInNewContext(code, sandbox);
+  assert.equal(typeof sandbox.JogRoute, 'object');
+  assert.equal(typeof sandbox.JogRoute.haversine, 'function');
+});
+
+test('samplePath：step=0.5 でも 0.5m ごとの点を返す', () => {
+  const s = R.samplePath([[LAT, LNG], [LAT + north(10), LNG]], 0.5);
+  assert.equal(s[0][0], LAT);
+  assert.equal(s[0][1], LNG);
+  near(R.haversine(s[1], [LAT + north(0.5), LNG]), 0, 0.01, '0.5m地点');
+  near(R.haversine(s[2], [LAT + north(1), LNG]), 0, 0.01, '1m地点');
+});
+
+test('samplePath：西進ルートの s[0] は始点（経度を混同しない）', () => {
+  const s = R.samplePath([[LAT, LNG], [LAT, LNG - east(100)]], 50);
+  assert.deepEqual(s[0], [LAT, LNG]);
+});
+
+test('samplePath：stepが長さを僅かに超えても終点より先へ出ない', () => {
+  const start = [LAT, LNG];
+  const end = [LAT + north(100), LNG];
+  const s = R.samplePath([start, end], 100.0000000005);
+  for (const pt of s) {
+    assert.ok(R.haversine(start, pt) <= 100.01, `終点を超えた: ${R.haversine(start, pt)}m`);
+  }
+});
+
+test('pointSegDist：0.5mの短い線分でも中点に垂線を下ろす', () => {
+  const a = [LAT, LNG], b = [LAT, LNG + east(0.5)];
+  const p = [LAT + north(0.3), LNG + east(0.25)];
+  near(R.pointSegDist(p, a, b), 0.3, 0.01, '0.5m線分の中点');
+});
+
+test('pointSegDist：線分の手前（t<0）は端点Aまでの距離', () => {
+  const a = [LAT, LNG], b = [LAT, LNG + east(100)];
+  const p = [LAT + north(30), LNG - east(40)];
+  near(R.pointSegDist(p, a, b), 50, 0.05, 'Aの西40m・北30m');
+});
+
+test('scoreRoute：緯度0の基準で20m/50m/15mちょうどは含む', () => {
+  const route = { coords: [[0, 0], [north(1000), 0]] };
+  const way20 = [[-north(20), -east(100)], [-north(20), east(100)]];
+  const rWay = R.scoreRoute(route, { ways: [{ tags: { highway: 'footway' }, coords: way20 }] });
+  assert.equal(rWay.pathRatio, 1 / 21, '20mちょうどのwayを数える');
+
+  const water50 = [[-north(50), -east(100)], [-north(50), east(100)]];
+  const rWater = R.scoreRoute(route, { waters: [water50] });
+  assert.equal(rWater.greenRatio, 1 / 21, '50mちょうどの川を緑に数える');
+
+  const rSig = R.scoreRoute(route, { signals: [[-north(15), 0]] });
+  assert.equal(rSig.signals, 1, '15mちょうどの信号を数える');
+});
