@@ -1,0 +1,63 @@
+# 今回のタスク：T0 → R1（順番に）
+
+T0 を終えて `dev/T0` を push したら、続けて `dev/T0` から `dev/R1` を作って R1 に進んでよい。
+それぞれ終わったら tasks/report.md を書いてコミットに含める（AGENTS.md の書き方）。
+
+---
+
+## T0 検査の道具（型 B）
+
+### 変更してよいファイル
+- tools/gate.js
+- tools/lint.js
+- tools/lint-rules.json
+- tools/mutate.js
+- tools/baseline.json
+- tasks/report.md
+
+### 作るもの（どれも Node.js 20 の標準機能だけ。npm パッケージは使わない）
+
+**tools/lint.js**
+- tools/lint-rules.json を読み、`{ "ファイル名": ["正規表現の文字列", ...] }` の各ファイルに禁止パターンが無いか調べる。存在しないファイルは飛ばす。
+- 見つかったら `ファイル:行: パターン` を1行ずつ出し、終了コード 1。無ければ `lint: OK` で終了コード 0。
+- lint-rules.json の初期内容：route-core.js に対して
+  `\bdocument\b`, `\bwindow\b`, `\bfetch\s*\(`, `\bnavigator\b`, `\blocalStorage\b`, `Date\.now`, `Math\.random`, `^\s*(import|export)\b`, `console\.log`
+
+**tools/gate.js**
+- 次の3つを順に実行し、最後に要約を出す。1つでも失敗なら終了コード 1。
+  1. テスト：`node --test tests/` を実行し、通過数・失敗数を数える。tools/baseline.json の `{"pass": N}` より通過数が少なければ失敗。
+  2. lint：tools/lint.js を実行。
+  3. 変更ファイル：`git diff --name-only origin/main...HEAD` と、まだコミットしていない変更（`git status --porcelain`）を合わせた一覧が、tasks/current.md の「変更してよいファイル」（今やっているタスクの節。`--task T0` のように指定。省略時は全節の和）に入っているか。外れたファイルを表示。
+- 要約の形（この形を守る）：
+  ```
+  gate: テスト 通過 12 / 失敗 0（基準 0） … OK
+  gate: lint … OK
+  gate: 変更ファイル 5件 … OK
+  gate: 合格
+  ```
+- `--update-baseline` を付けると、全テストが通ったときだけ baseline.json を今の通過数に更新する。
+- tools/baseline.json の初期値は `{"pass": 0}`。
+
+**tools/mutate.js**
+- `node tools/mutate.js route-core.js tests/route-core.test.js` のように、対象ファイルとテストを指定。
+- 対象ファイルのコメントと文字列リテラルを除いた部分で、次を1か所ずつ書き換えた版を作り、テストを実行する：
+  `+`↔`-`、`*`↔`/`、`<`↔`<=`、`>`↔`>=`、`===`↔`!==`、`&&`↔`||`、数値リテラル n→n+1、`true`↔`false`
+- テストが失敗すれば「倒した」、通れば「生き残り」。最後に `mutate: 倒した 40 / 生き残り 3` と、生き残りを `行: 元 → 書き換え後` で一覧表示。
+- 途中で止まっても対象ファイルが必ず元に戻ること（try/finally。開始時に元の内容を保存）。
+- 1つのテスト実行に10秒以上かかったら「時間切れ」として倒した扱い。
+
+---
+
+## R1 コースの採点 route-core.js（型 B）
+
+### 変更してよいファイル
+- route-core.js（新規）
+- tests/route-core.test.js（**既存の期待値は変えない**。足すのはよい）
+- tasks/report.md
+
+### 仕様
+docs/route-spec.md の「R1 route-core.js」節。テストは tests/route-core.test.js（監督が作成済み。今は route-core.js が無いので全部失敗する）。
+
+### 完了条件
+- `node tools/gate.js --task R1` が合格
+- `node tools/mutate.js route-core.js tests/route-core.test.js` の生き残りを報告に貼る。生き残りが仕様の穴ならテストを足して倒す。等価な書き換え（結果が変わらないもの）は「等価」と書いて残してよい。
