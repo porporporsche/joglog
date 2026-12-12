@@ -364,8 +364,17 @@ body.vm .meter{border-color:transparent}
 /* 走行中：横スワイプのページ */
 .pager{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;overscroll-behavior-x:contain}
 .pager::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;scroll-snap-align:start;min-width:0}
-.pdots{display:flex;justify-content:center;gap:8px;padding:4px 0}
+.page{flex:0 0 calc(100% - 22px);scroll-snap-align:start;min-width:0}
+.page:last-child{scroll-snap-align:end}
+.pnav{display:flex;gap:4px;background:var(--surface);border-radius:999px;padding:4px;margin-top:-6px}
+.pnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;font-size:13px;font-weight:600;color:var(--muted);min-height:36px}
+.pnav button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.tomap{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.tomap svg{grid-row:span 2;width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.tomap span{font-size:15px;font-weight:700} .tomap small{font-size:12px;color:var(--muted);grid-column:2}
+.tomap b{grid-row:1/3;grid-column:3;font-size:26px;color:var(--accent);animation:nudge 1.6s ease-in-out 3}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.tomap b{animation:none}}
 .pdots i{width:8px;height:8px;border-radius:999px;background:var(--line);transition:width .2s}
 .pdots i.on{width:22px;background:var(--fg)}
 .segchip{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--fg)}
@@ -392,7 +401,8 @@ body.vm .meter{border-color:transparent}
 .laptbl .lr .n{font-size:13px;color:var(--muted)} .laptbl .lr .p{font-family:var(--mono);font-size:17px;font-weight:700}
 .laptbl .lr .j{font-size:12px;font-weight:700} .j.ok{color:var(--accent)} .j.fast{color:var(--warn)} .j.slow{color:var(--slow)}
 .laptbl .empty{font-size:13px;color:var(--muted);padding:6px 4px}
-.tall{height:300px!important}
+.tall{height:max(300px,calc(100vh - 340px))!important}
+.msg:empty{display:none}
 /* メニュー（週） */
 .phbar{display:flex;gap:3px;height:28px;border-radius:10px;overflow:hidden;font-size:11px;font-weight:700;position:relative}
 .phbar>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap}
@@ -492,6 +502,7 @@ body.vm .meter{border-color:transparent}
   </div>
 
   <div class="view" data-view="meter" hidden>
+    <div class="pnav" id="pNav" role="tablist" aria-label="走行中の画面"><button type="button" role="tab" data-p="0" aria-selected="true">ペース</button><button type="button" role="tab" data-p="1" aria-selected="false">地図</button><button type="button" role="tab" data-p="2" aria-selected="false">区間・ラップ</button></div>
     <div class="pager" id="pager">
       <section class="page meter mview" aria-label="ペース">
         <div class="segchip" id="mSeg" hidden></div>
@@ -517,6 +528,10 @@ body.vm .meter{border-color:transparent}
           <div class="gsrc"><span id="gSrc"></span><button id="gReset" hidden>メニューに戻す</button></div>
           <div class="cploss" id="mLossRow">号砲からスタートラインまで<button id="mLossM" aria-label="30秒減らす">−30秒</button><b id="mLoss">0:00</b><button id="mLossP" aria-label="30秒増やす">+30秒</button></div>
         </details>
+        <button type="button" class="tomap" id="toMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>地図を見る</span><small>左にスワイプ</small><b aria-hidden="true">›</b></button>
+      </section>
+      <section class="page meter" aria-label="地図">
+        <div class="phead"><span class="mtitle">地図</span><span class="pkm" id="mapKm"></span></div>
         <div class="msg" id="msg"></div>
         <div class="rmap tall" id="mainMap" aria-label="走っている場所とコースの地図" hidden></div>
         <canvas id="map" class="tall" aria-label="走行ルート"></canvas>
@@ -529,7 +544,7 @@ body.vm .meter{border-color:transparent}
         <div class="laptbl" id="lapTbl"></div>
       </section>
     </div>
-    <div class="pdots" id="pDots" aria-hidden="true"><i></i><i></i></div>
+    
   </div>
 
   <div class="view" data-view="plan" hidden>
@@ -876,7 +891,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v22';   // sw.js の VERSION と合わせる
+const APP_VERSION='v23';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -934,6 +949,7 @@ function renderLive(){
   $('time').textContent=fmtT(ms);
   $('pace').textContent=fmtP(ms,m);
   showLive();renderCP();renderMeters();segCues();if(view==='meter')renderSegPage();
+  if(run)$('mapKm').textContent=`${(run.dist/1000).toFixed(2)} km`;
   if(lastFix&&Date.now()-lastFix>15000&&run&&run.state==='run'){$('gpsDot').className='dot bad';$('gpsTxt').textContent='GPS信号待ち'}
 }
 function draw(){
@@ -2454,11 +2470,15 @@ function showView(v){
 /* 走行中の画面は横スワイプで ペース／区間とラップ／地図 を切り替える */
 let pgT=0;
 function pagerSync(){
-  const p=$('pager'),i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth+16));
-  document.querySelectorAll('#pDots i').forEach((e,k)=>e.classList.toggle('on',k===i));
-  if(i===1)renderSegPage();
-  if(i===0){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0)}
+  const p=$('pager'), w=(p.firstElementChild?p.firstElementChild.offsetWidth:p.clientWidth)+16;
+  const i=Math.max(0,Math.min(2,Math.round(p.scrollLeft/Math.max(1,w))));
+  document.querySelectorAll('#pNav button').forEach((e,k)=>e.setAttribute('aria-selected',String(k===i)));
+  if(i===1){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0);$('mapKm').textContent=run?`${(run.dist/1000).toFixed(2)} km`:''}
+  if(i===2)renderSegPage();
 }
+function goPage(i){const p=$('pager'),c=p.children[i];if(c)p.scrollTo({left:c.offsetLeft-p.firstElementChild.offsetLeft,behavior:'smooth'});setTimeout(pagerSync,350)}
+document.querySelectorAll('#pNav button').forEach(b=>b.onclick=()=>goPage(+b.dataset.p));
+$('toMap').onclick=()=>goPage(1);
 $('pager').addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(pagerSync,80)},{passive:true});
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab==='plan'&&view==='plan'){planWk=null;renderPlan()}showView(t.dataset.tab)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS[VIEW_ALIAS[h]||h]&&h!==view)showView(h)});
