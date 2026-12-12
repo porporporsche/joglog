@@ -75,8 +75,8 @@ T0 を終えて `dev/T0` を push したら、続けて `dev/T0` から `dev/R1`
 ## R1 コースの採点 route-core.js（型 B）
 
 ### 変更してよいファイル
-- route-core.js（新規）
-- tests/route-core.test.js（**既存の期待値は変えない**。足すのはよい）
+- route-core.js
+- tests/route-core.test.js
 - tasks/report.md
 
 ### 仕様
