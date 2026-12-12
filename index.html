@@ -459,6 +459,34 @@ body.vm .meter{border-color:transparent}
 .slines b.k-tempo,.sgi .h b.k-tempo{color:var(--accent)}
 .askbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:14px;font-weight:600;border-radius:14px}
 .askbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+/* コースを探す */
+.tbtns{display:flex;gap:8px}.tbtns .askbtn{flex:1 1 0;min-width:0}
+.tcourse{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+.tcourse .k{color:var(--muted);white-space:nowrap}.tcourse b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcourse button{flex:none;width:auto;padding:6px 10px;font-size:12px}
+.tcourse i{width:18px;border-top:3px dashed #2f6fd6;flex:none}
+#rMap{height:min(50vh,420px)}
+.rhint{font-size:13px;color:var(--muted);margin:0 0 8px;min-height:1.3em}
+.rmode{margin-top:10px}
+.rdist{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;font-size:14px}
+.rdist b{font-size:26px;min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+.rdist button{width:48px;height:42px;font-size:18px;font-weight:700}
+#rGo{width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700}
+#rGo:disabled{opacity:.5}
+.rstatus{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:1.3em}
+.rlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rcard{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:12px;width:100%}
+.rcard.on{border-color:#2f6fd6;box-shadow:inset 0 0 0 1px #2f6fd6}
+.rno{flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
+.rcard.on .rno{background:#2f6fd6;color:#fff}
+.rmain{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rmain b{font-size:15px}.rsub{font-size:13px}.rtags{font-size:12px;color:var(--muted)}
+.rsc{flex:none;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.rsc small{font-size:11px;font-weight:600;margin-left:1px}
+#rUse{width:100%;padding:14px;font-size:16px;font-weight:700}
+.rnote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+.rpinw{background:none;border:0}
+.rpin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px var(--sans);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.rpin.s{background:#1f8a4c}.rpin.g{background:#c0392b}
 #askQ{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);resize:vertical}
 .askchips{display:flex;flex-wrap:wrap;gap:6px}
 .askchips button{flex:none;width:auto;min-height:36px;font-size:12px;padding:8px 12px;border-radius:999px;font-weight:500;line-height:1.3}
@@ -492,13 +520,35 @@ body.vm .meter{border-color:transparent}
       <div class="tsub" id="tStartSub"></div>
     </div>
     <div class="note" id="artNote" hidden></div>
+    <div class="tcourse" id="tCourse" hidden></div>
+    <div class="tbtns">
+    <button type="button" class="askbtn" id="tRoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>コースを探す</button>
     <button type="button" class="askbtn" id="tAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Claudeに相談する</button>
+    </div>
     <section class="meter" id="tMapBox" hidden>
       <div class="phead"><span class="mtitle">走ったコース</span><span class="pkm" id="tMapNote"></span></div>
       <div class="seg" role="group" aria-label="表示する期間"><button type="button" id="tmR" aria-pressed="true">最近4週間</button><button type="button" id="tmA" aria-pressed="false">すべて</button></div>
       <div class="rmap" id="tMap" aria-label="これまでに走ったコースの地図"></div>
       <div class="maptools"><button type="button" id="tmHere">現在地を表示</button><button type="button" id="tmRings" aria-pressed="true">距離の円を隠す</button></div>
     </section>
+  </div>
+
+  <div class="view" data-view="route" hidden>
+    <div class="dhead">
+      <button type="button" class="navb" id="rBack" aria-label="今日に戻る">‹</button>
+      <b>コースを探す</b>
+      <span class="navb" aria-hidden="true"></span>
+    </div>
+    <section class="meter">
+      <div class="rhint" id="rHint" role="status"></div>
+      <div class="rmap" id="rMap" aria-label="スタートとゴールを置く地図"></div>
+      <div class="maptools"><button type="button" id="rHere">現在地をスタートに</button><button type="button" id="rClear">置き直す</button></div>
+      <div class="seg rmode" role="group" aria-label="コースの形"><button type="button" id="rmLoop" aria-pressed="true">スタートに戻る</button><button type="button" id="rmAB" aria-pressed="false">別の場所がゴール</button></div>
+      <div class="rdist"><button type="button" id="rMinus" aria-label="0.5km短く">−</button><span>距離 <b id="rKm">5</b> km</span><button type="button" id="rPlus" aria-label="0.5km長く">+</button></div>
+      <button type="button" class="primary" id="rGo">コースを探す</button>
+      <div class="rstatus" id="rStatus" role="status" aria-live="polite"></div>
+    </section>
+    <div class="rlist" id="rList"></div>
   </div>
 
   <div class="view" data-view="meter" hidden>
@@ -706,9 +756,15 @@ body.vm .meter{border-color:transparent}
   </div>
 </nav>
 
+<script src="route-core.js"></script>
+<script src="route-api.js"></script>
 <script>
 (()=>{
 const KEY_H='joglog.history.v1', KEY_CUR='joglog.current.v1';
+// 予定コース（「コースを探す」で選んだもの）。走行中の地図に重ねる
+const KEY_COURSE='joglog.course.v1', COURSE_COLOR='#2f6fd6';
+let course=(()=>{try{const c=JSON.parse(localStorage.getItem(KEY_COURSE)||'null');return c&&Array.isArray(c.coords)&&c.coords.length>1?c:null}catch(e){return null}})();
+function saveCourse(c){course=c;try{if(c)localStorage.setItem(KEY_COURSE,JSON.stringify(c));else localStorage.removeItem(KEY_COURSE)}catch(e){}}
 const MAX_ACC=50;      // これより精度が悪い測位は捨てる (m)
 const MIN_STEP=4;      // これ未満の移動はGPSの揺れとみなす (m)
 const MAX_SPEED=12;    // これを超える瞬間速度は飛びとみなす (m/s)
@@ -891,7 +947,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v23';   // sw.js の VERSION と合わせる
+const APP_VERSION='v24';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -933,7 +989,7 @@ function renderBtns(){
   if(typeof renderLaps==='function')renderLaps();
   const b=$('btns'); b.innerHTML='';$('dockMsg').textContent='';
   const mk=(t,cls,fn,label)=>{const e=document.createElement('button');e.textContent=t;e.className=cls||'';e.onclick=fn;if(label)e.setAttribute('aria-label',label);b.appendChild(e)};
-  if(ART){$('tAsk').hidden=true;$('tStart').hidden=true;$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
+  if(ART){$('tAsk').hidden=true;$('tRoute').hidden=true;$('tStart').hidden=true;$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
   if(!run){askFinish=false;mkHold(b,'スタート',start);if(swUpdateReady)setTimeout(applySwUpdate,2500);return}
   if(askDiscard){$('dockMsg').textContent='この記録を消します。元に戻せません。';mk('記録を破棄','danger',()=>{askDiscard=false;discard()});mk('やめる','',()=>{askDiscard=false;renderBtns()});return}
   // 走っている途中で終了を押し間違えないように、終了はもう一度確かめる（6秒で元に戻る）
@@ -953,13 +1009,14 @@ function renderLive(){
   if(lastFix&&Date.now()-lastFix>15000&&run&&run.state==='run'){$('gpsDot').className='dot bad';$('gpsTxt').textContent='GPS信号待ち'}
 }
 function draw(){
-  const last=run?null:history.find(r=>r.pts&&r.pts.length>1);
+  const last=run||course?null:history.find(r=>r.pts&&r.pts.length>1);  // 予定コースがあれば、走る前はそちらを見せる
   const pts=run?run.pts:last?last.pts:[];
   let cap=last?(()=>{const d=new Date(last.start);return `前回のルート（${d.getMonth()+1}/${d.getDate()}・${(last.dist/1000).toFixed(2)}km）`})():'';
   // 地図が使えるときは地図の上に、使えないとき（Artifact版・圏外で地図部品なし）は線だけの図で表示
-  if(mapReady&&pts.length){
+  if(course&&!ART)cap=`予定コース：${course.label} ${(course.lengthM/1000).toFixed(1)}km（青い点線）`+(cap?'　'+cap:'');
+  if(mapReady&&(pts.length||course)){
     $('map').hidden=true;$('mainMap').hidden=false;
-    if(!mainMap){mainMap=makeRouteMap($('mainMap'),t=>{if(t!==mainMapMsg){mainMapMsg=t;draw()}})}  // 表示が変わるときだけ描き直す
+    if(!mainMap){mainMap=makeRouteMap($('mainMap'),t=>{if(t!==mainMapMsg){mainMapMsg=t;draw()}},true)}  // 表示が変わるときだけ描き直す
     else mainMap.m.invalidateSize();
     setRoute(mainMap,pts,!!run);
     if(mainMapMsg)cap=(cap?cap+'　':'')+mainMapMsg;
@@ -972,18 +1029,26 @@ function draw(){
 }
 /* ---------- 走ったコースを地図の上に表示（GitHub版。地図部品は起動時に裏で読み込む） ---------- */
 let mapReady=false, mainMap=null, mainMapMsg='';
-function makeRouteMap(el,say){
+function makeRouteMap(el,say,withCourse){
   const m=L.map(el,{scrollWheelZoom:false,maxZoom:19});
   addTiles(m,say||(()=>{}));
+  // 予定コースは走った線の下に、青い点線で
+  const cl=withCourse?L.polyline([],{color:COURSE_COLOR,weight:5,opacity:.8,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(m):null;
   // 白いふちを下に敷いて、地図の線路や公園の色と見分けやすくする
   const edge=L.polyline([],{color:'#fff',weight:9,opacity:.9,lineJoin:'round',interactive:false}).addTo(m);
   const line=L.polyline([],{color:accent(),weight:5,opacity:1,lineJoin:'round'}).addTo(m);
   const dots=L.layerGroup().addTo(m);
-  return {m,edge,line,dots,fitted:false};
+  return {m,edge,line,dots,course:cl,fitted:false};
 }
 function setRoute(rm,pts,follow){
   const seg=segments(pts);rm.edge.setLatLngs(seg);rm.line.setStyle({color:accent()});rm.line.setLatLngs(seg);rm.dots.clearLayers();
-  if(!pts.length)return;
+  if(rm.course)rm.course.setLatLngs(course?course.coords:[]);
+  if(!pts.length){
+    if(rm.course&&course){const c0=course.coords[0];
+      L.circleMarker(c0,{radius:7,color:'#fff',weight:2,fillColor:COURSE_COLOR,fillOpacity:1}).addTo(rm.dots);
+      if(follow&&!rm.fitted){rm.m.setView(c0,16);rm.fitted=true}
+      else if(!follow){rm.m.fitBounds(L.latLngBounds(course.coords),{padding:[22,22]});rm.fitted=false}}
+    return}
   const fg=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim();
   const s0=pts[0],e=pts[pts.length-1],dot=(p,c)=>L.circleMarker([p[0],p[1]],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(rm.dots);
   dot(s0,accent());
@@ -2289,6 +2354,7 @@ function renderToday(){
   const c=$('tCoach');c.hidden=!coachTop||!plan||left<0;if(!c.hidden)c.innerHTML=coachTop.html;
   const tg=getTarget(), tol=tg.tol||PACE_TOL;
   renderTodayMap();
+  renderCourseChip();
   $('tStartBtn').classList.toggle('quiet',!!plan&&left>=0&&(!x||x.type==='rest'));
   $('tStartSub').textContent=`目標 ${fmtPace(tg.pace-tol)}〜${fmtPace(tg.pace+tol)}/km は自動で設定されます`;
 }
@@ -2440,23 +2506,23 @@ if(run){if(run.state==='run'){startWatch();lock()}$('msg').textContent='前回�
 render();
 
 /* ---------- 下部タブで画面を切り替える ---------- */
-const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り',ask:'Claudeに相談'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
+const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り',ask:'Claudeに相談',route:'コースを探す'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
 function showView(v){
   v=VIEW_ALIAS[v]||v;if(!VIEWS[v])v='today';
   if(v==='today'&&run&&!ART)v='meter';        // 走っている間は「今日」＝走行中の画面
-  if(ART&&v==='meter')v='today';
+  if(ART&&(v==='meter'||v==='route'))v='today';
   if(v==='detail'&&!detailRec)v='log';
   const changed=v!==view;view=v;
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
-  const tab={meter:'today',detail:'log',ask:askFocus?'log':'today'}[v]||v;
+  const tab={meter:'today',route:'today',detail:'log',ask:askFocus?'log':'today'}[v]||v;
   document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===tab)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   $('viewTitle').textContent=VIEWS[v];
-  document.querySelector('header').hidden=v==='detail'||v==='ask';
+  document.querySelector('header').hidden=v==='detail'||v==='ask'||v==='route';
   $('gpsChip').hidden=ART||(v!=='today'&&v!=='meter');
   document.body.classList.toggle('vm',v==='meter');
   const dockOn=!ART&&v==='meter';$('dock').hidden=!dockOn;document.body.classList.toggle('dock-on',dockOn);
   if(dockOn)dockShow();else{clearTimeout(dockT);$('dock').classList.remove('collapsed');document.querySelector('.tabbar').classList.remove('collapsed')}
-  try{if(v!=='detail'&&v!=='ask')localStorage.setItem(KEY_VIEW,v)}catch(e){}
+  try{if(v!=='detail'&&v!=='ask'&&v!=='route')localStorage.setItem(KEY_VIEW,v)}catch(e){}
   try{window.history.replaceState(null,'','#'+v)}catch(e){}  // history はこのアプリでは走行記録の名前なので window. を付ける
   if(changed)window.scrollTo(0,0);
   // 隠れていた間は大きさが0なので、表示してから描き直す
@@ -2465,6 +2531,7 @@ function showView(v){
   if(v==='plan')renderPlan();
   if(v==='log')renderCoach();
   if(v==='detail')renderDetail();
+  if(v==='route')renderRoute();
   if(v==='set'&&changed)fillPlanForm();
 }
 /* 走行中の画面は横スワイプで ペース／区間とラップ／地図 を切り替える */
@@ -2536,6 +2603,112 @@ $('tmHere').onclick=()=>{
     tmHereM=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2f7fc1',fillOpacity:1,interactive:false}).addTo(tMap);
     tMap.setView(ll,Math.max(tMap.getZoom(),15))},
     ()=>{$('tmHere').disabled=false;toast('現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
+
+/* ---------- コースを探す：スタートとゴールを地図で置き、走りやすい候補を点数つきで並べる（route-core.js・route-api.js） ---------- */
+let rMap=null,rLayers=null,rStartM=null,rGoalM=null,rLoop=true,rKm=5,rRes=null,rSel=0,rBusy=false,rInit=false,rFit=false;
+const pct=x=>Math.round(x*100)+'%';
+function renderCourseChip(){
+  const tc=$('tCourse');if(!tc)return;
+  tc.hidden=ART||!course;if(tc.hidden)return;
+  tc.innerHTML=`<i aria-hidden="true"></i><span class="k">予定コース</span><b>${esc(course.label)} ${(course.lengthM/1000).toFixed(1)}km</b><button type="button" data-a="open">見る</button><button type="button" data-a="off">外す</button>`;
+}
+$('tCourse').onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;
+  if(a==='open')showView('route');
+  if(a==='off'){saveCourse(null);renderCourseChip();draw();toast('予定コースを外しました')}};
+$('tRoute').onclick=()=>showView('route');
+$('rBack').onclick=()=>showView('today');
+function rDefaultKm(){const x=todayDay();return x&&x.type!=='rest'&&x.type!=='race'&&x.km>0?Math.max(1,Math.round(x.km*2)/2):5}
+function rPin(ll,kind){
+  const m=L.marker(ll,{draggable:true,keyboard:false,icon:L.divIcon({className:'rpinw',html:`<span class="rpin ${kind}">${kind==='s'?'S':'G'}</span>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(rMap);
+  m.on('dragend',()=>{rRes=null;rRender()});
+  return m;
+}
+function rSet(kind,ll){
+  if(kind==='s'){if(rStartM)rStartM.setLatLng(ll);else rStartM=rPin(ll,'s')}
+  else{if(rGoalM)rGoalM.setLatLng(ll);else rGoalM=rPin(ll,'g')}
+  rRes=null;
+}
+function rRender(){
+  $('rKm').textContent=kmLabel(rKm);
+  $('rmLoop').setAttribute('aria-pressed',String(rLoop));$('rmAB').setAttribute('aria-pressed',String(!rLoop));
+  $('rHint').textContent=rBusy?'':!rStartM?'地図をタップしてスタート地点（S）を置きます':!rLoop&&!rGoalM?'地図をタップしてゴール地点（G）を置きます':
+    rLoop?'S に戻ってくる周回コースを探します。S は動かせます':'S と G は動かせます。地図をタップすると G が移ります';
+  $('rGo').disabled=rBusy||!rStartM||(!rLoop&&!rGoalM);
+  if(!rMap)return;
+  rLayers.clearLayers();
+  const line=(c,o)=>L.polyline(c,Object.assign({lineJoin:'round',lineCap:'round'},o)).addTo(rLayers);
+  if(rRes){
+    rRes.routes.forEach((r,i)=>{if(i!==rSel)line(r.coords,{color:'#5b6670',weight:4,opacity:.55}).on('click',()=>{rSel=i;rRender()})});
+    const r=rRes.routes[rSel];
+    if(r){line(r.coords,{color:'#fff',weight:9,opacity:.9,interactive:false});line(r.coords,{color:COURSE_COLOR,weight:5,opacity:1,interactive:false})}
+    if(!rFit){rFit=true;const b=L.latLngBounds(rRes.routes.flatMap(x=>x.coords));if(b.isValid())rMap.fitBounds(b,{padding:[20,20]})}
+  }else if(course&&!rStartM){line(course.coords,{color:COURSE_COLOR,weight:5,opacity:.8,dashArray:'2 9',interactive:false})}
+  rList();
+}
+function rList(){
+  const el=$('rList');
+  if(!rRes){
+    el.innerHTML=course?`<div class="rnote">いまの予定コース：${esc(course.label)} ${(course.lengthM/1000).toFixed(1)}km（${course.osmOk?course.score+'点':'点数なし'}）。新しく探して選ぶと入れ替わります。</div>`:'';
+    return}
+  const tg=getTarget(), rs=rRes.routes;
+  el.innerHTML=rs.map((r,i)=>{const km=r.lengthM/1000, mins=Math.round(km*tg.pace/60);
+    return `<button type="button" class="rcard${i===rSel?' on':''}" data-i="${i}" aria-pressed="${i===rSel}"><span class="rno">${i+1}</span>`+
+      `<span class="rmain"><b>${esc(r.label)}</b><span class="rsub">${km.toFixed(1)} km・約${mins}分</span>`+
+      (r.osmOk?`<span class="rtags">緑 ${pct(r.greenRatio)}・遊歩道 ${pct(r.pathRatio)}・大通り ${pct(r.bigRatio)}・信号 ${r.signals}か所</span>`:'<span class="rtags">道の様子を調べられませんでした</span>')+
+      `</span><span class="rsc">${r.osmOk?r.score+'<small>点</small>':'—'}</span></button>`}).join('')+
+    `<button type="button" class="primary" id="rUse">${rSel+1}番のコースで走る</button>`+
+    `<div class="rnote">点数は、公園や川沿いなど緑が多いほど、遊歩道が多いほど高く、大通りと信号が多いほど低くなります（100点満点）。時間は今日の目標ペース ${fmtPace(tg.pace)}/km での目安です。<br>ルート：OSRM／地図データ：© OpenStreetMap の協力者</div>`;
+  el.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>{rSel=+b.dataset.i;rRender()});
+  $('rUse').onclick=()=>{const r=rs[rSel];
+    saveCourse({label:r.label,lengthM:Math.round(r.lengthM),score:r.score,osmOk:r.osmOk,loop:rLoop,at:Date.now(),
+      coords:r.coords.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});
+    if(mainMap)draw();
+    toast('予定コースにしました。走行中の地図に青い点線で出ます');showView('today')};
+}
+async function renderRoute(){
+  rRender();
+  if(!window.L||!mapReady){
+    $('rStatus').textContent='地図を読み込んでいます…';
+    try{await loadLeaflet();mapReady=true;$('rStatus').textContent=''}
+    catch(e){$('rStatus').textContent='地図を読み込めませんでした。電波のある場所で、SafariかChromeで開き直してください。';return}
+  }
+  if(!rMap){
+    rMap=L.map($('rMap'),{maxZoom:19});addTiles(rMap,t=>{if(t)$('rStatus').textContent=t});rLayers=L.layerGroup().addTo(rMap);
+    rMap.on('click',e=>{if(rBusy)return;const ll=[e.latlng.lat,e.latlng.lng];
+      rSet(!rStartM||rLoop?'s':'g',ll);rRender()});
+  }
+  if(!rInit){rInit=true;rKm=rDefaultKm();
+    const rs=history.filter(r=>r.pts&&r.pts.length>1&&r.dist>=100), home=rs.length?homePoint(rs):null;
+    if(course){rMap.fitBounds(L.latLngBounds(course.coords),{padding:[20,20]})}
+    else if(home){rMap.setView([home[0],home[1]],15)}
+    else rMap.setView([35.6812,139.7671],13);
+    if(home)rSet('s',[home[0],home[1]]);
+  }
+  setTimeout(()=>rMap.invalidateSize(),0);
+  rRender();
+}
+$('rHere').onclick=()=>{
+  if(!navigator.geolocation||!rMap)return;
+  $('rHere').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{$('rHere').disabled=false;const ll=[p.coords.latitude,p.coords.longitude];
+    rSet('s',ll);rMap.setView(ll,Math.max(rMap.getZoom(),15));rRender()},
+    ()=>{$('rHere').disabled=false;toast('現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
+$('rClear').onclick=()=>{if(rBusy)return;if(rStartM){rStartM.remove();rStartM=null}if(rGoalM){rGoalM.remove();rGoalM=null}rRes=null;$('rStatus').textContent='';rRender()};
+$('rmLoop').onclick=()=>{if(rBusy||rLoop)return;rLoop=true;if(rGoalM){rGoalM.remove();rGoalM=null}rRes=null;rRender()};
+$('rmAB').onclick=()=>{if(rBusy||!rLoop)return;rLoop=false;rRes=null;rRender()};
+$('rMinus').onclick=()=>{rKm=Math.max(1,rKm-0.5);rRes=null;rRender()};
+$('rPlus').onclick=()=>{rKm=Math.min(42,rKm+0.5);rRes=null;rRender()};
+$('rGo').onclick=()=>{
+  if(rBusy||!rStartM)return;
+  const s=rStartM.getLatLng(), g=rLoop?s:rGoalM&&rGoalM.getLatLng();if(!g)return;
+  rBusy=true;rRes=null;rFit=false;rRender();$('rStatus').textContent='ルートを探しています…';
+  window.JogRouteApi.findRoutes([s.lat,s.lng],[g.lat,g.lng],rKm*1000,{onProgress:t=>$('rStatus').textContent=t+'…'})
+    .then(res=>{rRes=res;rSel=0;
+      $('rStatus').textContent=res.osmOk?`${res.routes.length}本の候補を、走りやすい順に並べました`:'道の様子を調べられなかったため、点数なしで並べています（地図データのサーバーが混んでいます。少し待って探し直すと点数が付きます）'})
+    .catch(e=>{$('rStatus').textContent=(e&&e.message||'ルートを探せませんでした')+'。電波の状態を確認して、もう一度お試しください。'})
+    .finally(()=>{rBusy=false;rRender()});
 };
 
 /* ---------- Claudeに相談：記録とメニューの要約を作って、共有（Claudeアプリへ）かコピーで渡す ---------- */

@@ -2,7 +2,7 @@
    - アプリ本体はキャッシュから即起動し、裏で最新版を取得（次回起動時に反映）
    - 地図部品（Leaflet）と、一度見た地図画像もキャッシュして圏外で再表示
    - 中身の見えない形式（opaque）の応答は保存容量を大きく消費するため保存しない */
-const VERSION='joglog-v23';
+const VERSION='joglog-v24';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const TILES = VERSION + '-tiles';
@@ -16,7 +16,9 @@ const SHELL_FILES = [
   './icon-512.png',
   './icon-maskable-192.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './route-core.js',
+  './route-api.js'
 ];
 
 self.addEventListener('install', e => {
