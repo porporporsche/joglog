@@ -23,19 +23,38 @@ const taskIdx = process.argv.indexOf('--task');
 const taskName = taskIdx >= 0 ? process.argv[taskIdx + 1] : null;
 
 // ===== 1. テスト =====
-let testOutput, testPass, testFail;
+let testOutput;
 let testExitedWithCode = false;
 try {
   testOutput = execSync('node --test --test-reporter=tap tests/', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 } catch (e) {
-  testOutput = e.stdout || '';
+  testOutput = (e && e.stdout) ? e.stdout : '';
   testExitedWithCode = true;
 }
 
-const passedMatches = testOutput.match(/^# pass (\d+)/gm) || [];
-const failedMatches = testOutput.match(/^# fail (\d+)/gm) || [];
-testPass = passedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
-testFail = failedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
+function sumTapCounts(output, label) {
+  const re = new RegExp('^# ' + label + ' (\\d+)', 'gm');
+  let sum = 0;
+  let found = false;
+  for (const m of output.matchAll(re)) {
+    found = true;
+    const n = parseInt(m[1], 10);
+    if (!Number.isFinite(n)) return { sum: NaN, found: true };
+    sum += n;
+  }
+  return { sum, found };
+}
+
+const passInfo = sumTapCounts(testOutput, 'pass');
+const failInfo = sumTapCounts(testOutput, 'fail');
+let testPass = passInfo.sum;
+let testFail = failInfo.sum;
+
+// 数字が取れない／NaN になったときは進まず不合格
+if (!passInfo.found || !failInfo.found || !Number.isFinite(testPass) || !Number.isFinite(testFail)) {
+  console.log('gate: テスト 通過 ' + testPass + ' / 失敗 ' + testFail + '（基準 ' + baseline.pass + '） … NG（テスト結果を集計できない）');
+  process.exit(1);
+}
 
 // node --test が失敗の終了コードを返したら、数字が0でも不合格にする
 if (testExitedWithCode && testFail === 0) {
@@ -53,7 +72,7 @@ if (updateBaseline && testFail === 0) {
 
 console.log('gate: テスト 通過 ' + testPass + ' / 失敗 ' + testFail + '（基準 ' + baseline.pass + '） … ' + testStr);
 
-if (testFail > 0 || (baseline.pass > 0 && testPass < baseline.pass)) {
+if (testFail > 0 || testFail < 0 || (baseline.pass > 0 && testPass < baseline.pass)) {
   process.exit(1);
 }
 
