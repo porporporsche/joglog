@@ -1,0 +1,13 @@
+{
+  "route-core.js": [
+    "\\bdocument\\b",
+    "\\bwindow\\b",
+    "\\bfetch\\s*\\(",
+    "\\bnavigator\\b",
+    "\\blocalStorage\\b",
+    "Date\\.now",
+    "Math\\.random",
+    "^\\s*(import|export)\\b",
+    "console\\.log"
+  ]
+}
