@@ -447,6 +447,14 @@ body.vm .meter{border-color:transparent}
 .dspcap b{color:var(--fg)}
 .chip.k-tempo,.sbar i.k-tempo,.sgi.k-tempo .bar i,.segchip.k-tempo{background:var(--accent);color:var(--accent-fg)}
 .slines b.k-tempo,.sgi .h b.k-tempo{color:var(--accent)}
+.askbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:14px;font-weight:600;border-radius:14px}
+.askbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#askQ{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);resize:vertical}
+.askchips{display:flex;flex-wrap:wrap;gap:6px}
+.askchips button{flex:none;width:auto;min-height:36px;font-size:12px;padding:8px 12px;border-radius:999px;font-weight:500;line-height:1.3}
+#askMsg{color:var(--accent);font-weight:600}
+.askopen{display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
+.askprev{white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6;margin:8px 0 0;font-family:var(--mono);-webkit-user-select:text;user-select:text}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:2000;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -467,6 +475,7 @@ body.vm .meter{border-color:transparent}
       <div class="tsum" id="tWeekSum"></div>
     </section>
     <section class="tcoach" id="tCoach" hidden></section>
+    <button type="button" class="askbtn" id="tAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Claudeに相談する</button>
     <div class="tstart" id="tStart">
       <button type="button" class="bigstart" id="tStartBtn" aria-label="長押しでスタート"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg><span>長押しでスタート</span></button>
       <div class="tsub" id="tStartSub"></div>
@@ -598,6 +607,21 @@ body.vm .meter{border-color:transparent}
     <div class="dnote" id="dNote" hidden></div>
     <div class="dbtns"><button type="button" id="dRoute">ルートを見る</button><button type="button" id="dGpx">GPXで保存</button></div>
     <div id="dMap"></div>
+  </div>
+
+  <div class="view" data-view="ask" hidden>
+    <div class="dhead"><button type="button" class="navb" id="askBack" aria-label="戻る">‹</button><b>Claudeに相談</b><span style="width:44px"></span></div>
+    <section class="meter">
+      <label class="mtitle" for="askQ">相談したいこと</label>
+      <textarea id="askQ" rows="4" placeholder="例：今日3km走ったら、走り終えてから土踏まずが少し痛みました。明日は走っても大丈夫？"></textarea>
+      <div class="askchips" id="askChips"><button type="button">明日の練習はどうすればいい？</button><button type="button">脚に痛みがあるときの走り方は？</button><button type="button">今の調子で大会の目標に届きそう？</button><button type="button">メニューを調整したほうがいい？</button></div>
+      <div class="note" id="askFocusNote" hidden></div>
+      <div class="btns"><button class="primary" id="askShare">共有してClaudeに送る</button><button id="askCopy">コピーする</button></div>
+      <a class="askopen" id="askOpen" href="https://claude.ai/new" target="_blank" rel="noopener" hidden>Claudeを開く</a>
+      <div class="msg" id="askMsg" role="status"></div>
+      <p class="hint">記録とメニューの要約に相談内容を付けて渡します。共有先で Claude アプリを選ぶか、コピーして Claude に貼り付けてください。</p>
+    </section>
+    <details class="meta" id="askPrevBox"><summary><span class="k">送る内容を確認</span></summary><pre class="askprev" id="askPrev"></pre></details>
   </div>
 
   <div class="view" data-view="set" hidden>
@@ -847,7 +871,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v18';   // sw.js の VERSION と合わせる
+const APP_VERSION='v19';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -889,7 +913,7 @@ function renderBtns(){
   if(typeof renderLaps==='function')renderLaps();
   const b=$('btns'); b.innerHTML='';$('dockMsg').textContent='';
   const mk=(t,cls,fn,label)=>{const e=document.createElement('button');e.textContent=t;e.className=cls||'';e.onclick=fn;if(label)e.setAttribute('aria-label',label);b.appendChild(e)};
-  if(ART){$('tStart').hidden=true;$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
+  if(ART){$('tAsk').hidden=true;$('tStart').hidden=true;$('artNote').hidden=false;$('artNote').innerHTML='Claudeの画面ではGPSが使えないため、ここでは走りながらの記録はできません。<b>走るときはGitHub版（ホーム画面のアイコン）で記録</b>し、ここへは「記録」タブの「履歴を読み込む」で取り込めます。距離と時間だけなら、「記録」タブの「＋ あとから追加」から入力できます。';return}
   if(!run){askFinish=false;mkHold(b,'スタート',start);if(swUpdateReady)setTimeout(applySwUpdate,2500);return}
   if(askDiscard){$('dockMsg').textContent='この記録を消します。元に戻せません。';mk('記録を破棄','danger',()=>{askDiscard=false;discard()});mk('やめる','',()=>{askDiscard=false;renderBtns()});return}
   // 走っている途中で終了を押し間違えないように、終了はもう一度確かめる（6秒で元に戻る）
@@ -2381,6 +2405,7 @@ function renderDetail(){
   $('dGpx').onclick=()=>exportGpx(r);
   const m=$('dMenu');m.innerHTML='';
   const b=(t,cls,fn)=>{const e=document.createElement('button');e.type='button';e.textContent=t;if(cls)e.className=cls;e.onclick=fn;m.appendChild(e)};
+  if(!ART)b('Claudeに相談','',()=>openAsk(r));
   b('編集','',()=>{showView('log');openManual(r)});
   b('削除','danger',()=>{m.innerHTML='';b('この記録を削除する','danger',()=>{const i=history.indexOf(r);if(i>=0){if(mEdit===r)closeManual();history.splice(i,1);save(KEY_H,history)}detailRec=null;showView('log');renderHist()});b('やめる','',()=>{m.hidden=true;renderDetail()})});
 }
@@ -2391,7 +2416,7 @@ if(run){if(run.state==='run'){startWatch();lock()}$('msg').textContent='前回�
 render();
 
 /* ---------- 下部タブで画面を切り替える ---------- */
-const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
+const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り',ask:'Claudeに相談'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
 function showView(v){
   v=VIEW_ALIAS[v]||v;if(!VIEWS[v])v='today';
   if(v==='today'&&run&&!ART)v='meter';        // 走っている間は「今日」＝走行中の画面
@@ -2399,15 +2424,15 @@ function showView(v){
   if(v==='detail'&&!detailRec)v='log';
   const changed=v!==view;view=v;
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
-  const tab={meter:'today',detail:'log'}[v]||v;
+  const tab={meter:'today',detail:'log',ask:askFocus?'log':'today'}[v]||v;
   document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===tab)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   $('viewTitle').textContent=VIEWS[v];
-  document.querySelector('header').hidden=v==='detail';
+  document.querySelector('header').hidden=v==='detail'||v==='ask';
   $('gpsChip').hidden=ART||(v!=='today'&&v!=='meter');
   document.body.classList.toggle('vm',v==='meter');
   const dockOn=!ART&&v==='meter';$('dock').hidden=!dockOn;document.body.classList.toggle('dock-on',dockOn);
   if(dockOn)dockShow();else{clearTimeout(dockT);$('dock').classList.remove('collapsed');document.querySelector('.tabbar').classList.remove('collapsed')}
-  try{if(v!=='detail')localStorage.setItem(KEY_VIEW,v)}catch(e){}
+  try{if(v!=='detail'&&v!=='ask')localStorage.setItem(KEY_VIEW,v)}catch(e){}
   try{window.history.replaceState(null,'','#'+v)}catch(e){}  // history はこのアプリでは走行記録の名前なので window. を付ける
   if(changed)window.scrollTo(0,0);
   // 隠れていた間は大きさが0なので、表示してから描き直す
@@ -2434,9 +2459,66 @@ $('pNext').onclick=()=>{planWk=ymd(addDays(parseYmd(planWk),7));renderPlan()};
 $('dBack').onclick=()=>showView('log');
 $('dMore').onclick=()=>{const m=$('dMenu');m.hidden=!m.hidden;$('dMore').setAttribute('aria-expanded',String(!m.hidden))};
 bindStartHold($('tStartBtn'));
+/* ---------- Claudeに相談：記録とメニューの要約を作って、共有（Claudeアプリへ）かコピーで渡す ---------- */
+let askFocus=null;
+const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+function askText(){
+  const now=new Date(), td=ymd(now), L=[];
+  L.push('あなたはランニングコーチです。以下は私のランニング記録アプリ「ジョグログ」のデータです。これを踏まえて、最後の相談に答えてください。ケガの予防を優先し、無理のない提案をお願いします。');
+  L.push('',`■ 今日：${mdw(now)} ${hm(now)}`);
+  if(plan&&plan.days.length){
+    const set=plan.settings, D=raceKm(set), R=parseYmd(set.race), left=daysBetween(parseYmd(td),R), ph=phaseOf(td);
+    L.push(`■ 目標：${raceName(D)}（${kmLabel(D)}km）${mdw(R)}・目標タイム ${fmtHMS(plan.goal)}（${fmtPace(plan.goal/D)}/km）・大会まで${left}日`+(ph&&left>=0?`・今は${ph}期`:''));
+    if(set.cutoff)L.push(`  制限時間 ${fmtHMS(set.cutoff)}`+(set.checks&&set.checks.length?`・関門 ${set.checks.map(([k,s])=>`${kmLabel(k)}km ${fmtHMS(s)}`).join('、')}`:''));
+    const act=actualByDay(), up=[];
+    for(let i=0;i<7;i++){const d=addDays(parseYmd(td),i),k=ymd(d),x=plan.days.find(y=>y.d===k);if(!x)continue;
+      const kd=dayKind(x), st=k<=td&&x.type!=='rest'?dayStatus(x,act,td):null;
+      up.push(`  ${mdw(d)}${i===0?'（今日）':''} ${x.type==='rest'?(kd==='gym'?'筋トレの日':kd==='rec'?'回復':'休養'):x.title}：${x.detail}`+(st&&st.c==='s-ok'?' → 実施済み':''))}
+    if(up.length)L.push('■ これから7日間のメニュー',...up);
+  }else L.push('■ 練習メニュー：なし');
+  const recent=history.filter(r=>now-r.start<28*DAY&&r.dist>=100).slice(0,14);
+  L.push('■ 直近4週間の記録（新しい順）');
+  if(!recent.length)L.push('  なし');
+  recent.forEach(r=>{const d=new Date(r.start), sp=kmSplits(r), x=plan&&plan.days.find(y=>y.d===ymd(d));
+    L.push(`  ${mdw(d)} ${hm(d)}　${(r.dist/1000).toFixed(2)}km　${fmtT(r.ms)}　平均 ${fmtP(r.ms,r.dist)}/km`+(sp&&sp.length?`　1kmごと：${sp.map(fmtPace).join(' ')}`:'')+(x&&x.type!=='rest'?`　（予定：${x.title}）`:'')+(r.manual?'　（手入力）':''))});
+  // 週ごとの距離（月曜はじまり、直近6週）
+  const m0=monOf(parseYmd(td)), wk=[];
+  for(let w=5;w>=0;w--){const a=addDays(m0,-7*w), b=addDays(a,7), km=history.filter(r=>r.start>=a.getTime()&&r.start<b.getTime()).reduce((s,r)=>s+r.dist,0)/1000;
+    wk.push(`${a.getMonth()+1}/${a.getDate()}〜 ${km.toFixed(1)}km${w===0?'（今週）':''}`)}
+  L.push('■ 週ごとの距離',`  ${wk.join('、')}`);
+  if(history.length){const tot=history.reduce((s,r)=>s+r.dist,0)/1000, lg=history.reduce((a,r)=>r.dist>a.dist?r:a,history[0]);
+    L.push(`■ 全期間：${history.length}回・合計 ${tot.toFixed(1)}km・最長 ${(lg.dist/1000).toFixed(2)}km（${mdw(new Date(lg.start))}）`)}
+  if(askFocus&&history.includes(askFocus)){const r=askFocus,d=new Date(r.start),sp=kmSplits(r);
+    L.push('■ 特に相談したい記録',`  ${mdw(d)} ${hm(d)}　${(r.dist/1000).toFixed(2)}km　${fmtT(r.ms)}　平均 ${fmtP(r.ms,r.dist)}/km`);
+    if(sp&&sp.length)sp.forEach((p,i)=>L.push(`  ${i+1}km：${fmtPace(p)}`))}
+  const q=$('askQ').value.trim();
+  L.push('','■ 相談したいこと',q||'（ここに相談したいことを書いてください）');
+  return L.join('\n');
+}
+function openAsk(r){askFocus=r||null;$('askMsg').textContent='';$('askOpen').hidden=true;$('askFocusNote').hidden=!askFocus;
+  if(askFocus){const d=new Date(askFocus.start);$('askFocusNote').textContent=`${mdw(d)} の ${(askFocus.dist/1000).toFixed(2)}km の記録をくわしく付けて送ります`}
+  showView('ask');renderAskPrev()}
+function renderAskPrev(){$('askPrev').textContent=askText()}
+async function askCopy(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+$('askQ').addEventListener('input',()=>{clearTimeout(renderAskPrev.t);renderAskPrev.t=setTimeout(renderAskPrev,300)});
+document.querySelectorAll('#askChips button').forEach(b=>b.onclick=()=>{const q=$('askQ');q.value=(q.value.trim()?q.value.trim()+'\n':'')+b.textContent;renderAskPrev();q.focus()});
+$('askShare').hidden=!navigator.share;
+$('askShare').onclick=async()=>{const t=askText();
+  if(!$('askQ').value.trim()){$('askMsg').textContent='相談したいことを書いてから送ってください。';$('askQ').focus();return}
+  try{await navigator.share({text:t});$('askMsg').textContent='共有先で Claude を選ぶと、そのまま相談できます。'}
+  catch(e){if(e&&e.name==='AbortError')return;const ok=await askCopy(t);$('askMsg').textContent=ok?'共有できなかったのでコピーしました。Claudeを開いて貼り付けてください。':'共有もコピーもできませんでした。下の「送る内容を確認」から手で選んでコピーしてください。';$('askOpen').hidden=!ok}};
+$('askCopy').onclick=async()=>{const t=askText(),ok=await askCopy(t);
+  $('askMsg').textContent=ok?'コピーしました。Claudeを開いて、入力欄に貼り付けて送ってください。':'コピーできませんでした。下の「送る内容を確認」から手で選んでコピーしてください。';$('askOpen').hidden=!ok;
+  if(!ok)$('askPrevBox').open=true};
+$('askBack').onclick=()=>showView(askFocus?'detail':'today');
+$('tAsk').onclick=()=>openAsk(null);
+
 { // 最初の画面：記録中なら走行中の画面 → URLの指定 → 今日
   const h=location.hash.slice(1);
-  showView(run?'meter':(VIEWS[VIEW_ALIAS[h]||h]&&h!=='detail'&&h!=='meter'?h:'today'));
+  showView(run?'meter':(VIEWS[VIEW_ALIAS[h]||h]&&h!=='detail'&&h!=='meter'&&h!=='ask'?h:'today'));
 }
 let shownDay=new Date().toDateString();
 tick=setInterval(()=>{renderLive();const d=new Date().toDateString();if(d!==shownDay){shownDay=d;renderPlan();renderCoach();renderToday()}},1000);
