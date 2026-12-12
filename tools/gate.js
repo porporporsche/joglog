@@ -24,19 +24,26 @@ const taskName = taskIdx >= 0 ? process.argv[taskIdx + 1] : null;
 
 // ===== 1. テスト =====
 let testOutput, testPass, testFail;
+let testExitedWithCode = false;
 try {
-  testOutput = execSync('node --test tests/', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  testOutput = execSync('node --test --test-reporter=tap tests/', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 } catch (e) {
   testOutput = e.stdout || '';
+  testExitedWithCode = true;
 }
 
-const passedMatches = (testOutput.match(/pass:\s*(\d+)/g)) || [];
-const failedMatches = (testOutput.match(/fail:\s*(\d+)/g)) || [];
-testPass = passedMatches.reduce((s, m) => s + parseInt(m.match(/(\d+)/)[1], 10), 0);
-testFail = failedMatches.reduce((s, m) => s + parseInt(m.match(/(\d+)/)[1], 0), 0);
+const passedMatches = testOutput.match(/^# pass (\d+)/gm) || [];
+const failedMatches = testOutput.match(/^# fail (\d+)/gm) || [];
+testPass = passedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
+testFail = failedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
+
+// node --test が失敗の終了コードを返したら、数字が0でも不合格にする
+if (testExitedWithCode && testFail === 0) {
+  testFail = -1;
+}
 
 let testStr = 'NG';
-if (testFail === 0 && testPass >= baseline.pass) {
+if (testFail <= 0 && testPass >= baseline.pass) {
   testStr = 'OK';
 }
 

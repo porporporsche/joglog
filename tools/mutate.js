@@ -123,7 +123,7 @@ function findMutations(code, tokens) {
     if (inCommentOrString.has(nm.index)) continue;
     const numVal = parseFloat(nm[1]);
     // 指数記法はスキップ
-    if (code[nm.index + nm[1]].toLowerCase() === 'e') continue;
+    if (code[nm.index + nm[1].length].toLowerCase() === 'e') continue;
     reps.push({ pos: nm.index, from: nm[1], to: String(numVal + 1), isNumber: true });
   }
 
