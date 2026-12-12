@@ -455,6 +455,8 @@ body.vm .meter{border-color:transparent}
 #askMsg{color:var(--accent);font-weight:600}
 .askopen{display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
 .askprev{white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6;margin:8px 0 0;font-family:var(--mono);-webkit-user-select:text;user-select:text}
+#tMap{height:320px;margin-top:2px}
+.ringlbl span{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#13201b;background:rgba(255,255,255,.88);padding:1px 7px;border-radius:999px;white-space:nowrap;font-family:var(--sans)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:2000;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -481,6 +483,12 @@ body.vm .meter{border-color:transparent}
     </div>
     <div class="note" id="artNote" hidden></div>
     <button type="button" class="askbtn" id="tAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Claudeに相談する</button>
+    <section class="meter" id="tMapBox" hidden>
+      <div class="phead"><span class="mtitle">走ったコース</span><span class="pkm" id="tMapNote"></span></div>
+      <div class="seg" role="group" aria-label="表示する期間"><button type="button" id="tmR" aria-pressed="true">最近4週間</button><button type="button" id="tmA" aria-pressed="false">すべて</button></div>
+      <div class="rmap" id="tMap" aria-label="これまでに走ったコースの地図"></div>
+      <div class="maptools"><button type="button" id="tmHere">現在地を表示</button><button type="button" id="tmRings" aria-pressed="true">距離の円を隠す</button></div>
+    </section>
   </div>
 
   <div class="view" data-view="meter" hidden>
@@ -871,7 +879,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v20';   // sw.js の VERSION と合わせる
+const APP_VERSION='v21';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -2078,7 +2086,7 @@ if(ART){
 // Claude の画面でライト／ダークを切り替えたときも描き直す
 try{new MutationObserver(()=>{draw();renderCoach();showPrev();document.querySelectorAll('#hist li').forEach(li=>{if(li.querySelector('.rt'))closeRoute(li)})}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
-if(!ART)loadLeaflet().then(()=>{mapReady=true;draw()}).catch(()=>{});  // 圏外で読めなければ線だけの図のまま
+if(!ART)loadLeaflet().then(()=>{mapReady=true;draw();if(typeof renderTodayMap==='function')renderTodayMap()}).catch(()=>{});  // 圏外で読めなければ線だけの図のまま
 // ペースガイドの操作
 $('gMinus').onclick=()=>adjTarget(-5);$('gPlus').onclick=()=>adjTarget(5);$('gReset').onclick=resetTarget;
 try{$('gVoice').checked=localStorage.getItem(KEY_VOICE)==='1'}catch(e){}
@@ -2265,6 +2273,7 @@ function renderToday(){
   $('tWeekSum').innerHTML=`今週 <b>${dn.toFixed(1)}</b> / ${pl.toFixed(1)} km`;
   const c=$('tCoach');c.hidden=!coachTop||!plan||left<0;if(!c.hidden)c.innerHTML=coachTop.html;
   const tg=getTarget(), tol=tg.tol||PACE_TOL;
+  renderTodayMap();
   $('tStartBtn').classList.toggle('quiet',!!plan&&left>=0&&(!x||x.type==='rest'));
   $('tStartSub').textContent=`目標 ${fmtPace(tg.pace-tol)}〜${fmtPace(tg.pace+tol)}/km は自動で設定されます`;
 }
@@ -2459,6 +2468,57 @@ $('pNext').onclick=()=>{planWk=ymd(addDays(parseYmd(planWk),7));renderPlan()};
 $('dBack').onclick=()=>showView('log');
 $('dMore').onclick=()=>{const m=$('dMenu');m.hidden=!m.hidden;$('dMore').setAttribute('aria-expanded',String(!m.hidden))};
 bindStartHold($('tStartBtn'));
+/* ---------- 今日の画面の「走ったコース」地図：これまでのコースを重ね、いつものスタート地点からの距離の円を出す ---------- */
+let tMap=null, tmLayers=null, tmAll=false, tmRings=true, tmKey='', tmHereM=null;
+function homePoint(rs){  // いちばん多いスタート地点（250m以内をひとまとめに）
+  const st=rs.map(r=>r.pts[0]);let best=null,bn=0;
+  st.forEach(p=>{const a=L.latLng(p[0],p[1]),n=st.filter(q=>a.distanceTo([q[0],q[1]])<250).length;if(n>bn){bn=n;best=p}});
+  return best;
+}
+function renderTodayMap(){
+  const box=$('tMapBox');if(!box)return;
+  if(ART||!mapReady){box.hidden=true;return}
+  const rs=history.filter(r=>r.pts&&r.pts.length>1&&r.dist>=100);
+  box.hidden=!rs.length;if(!rs.length||view!=='today')return;
+  if(!tMap){tMap=L.map($('tMap'),{scrollWheelZoom:false,maxZoom:19});addTiles(tMap,()=>{});tmLayers=L.layerGroup().addTo(tMap)}
+  tMap.invalidateSize();
+  const now=Date.now(), sel=tmAll?rs:rs.filter(r=>now-r.start<28*DAY), list=sel.length?sel:rs.slice(0,3);
+  const key=[tmAll,tmRings,list.map(r=>r.id).join(','),accent()].join('|');
+  if(key===tmKey)return;
+  const refit=tmKey.split('|').slice(0,1).join()!==String(tmAll)||!tmKey||tmKey.split('|')[2]!==key.split('|')[2];
+  tmKey=key;tmLayers.clearLayers();
+  const ac=accent(), latest=list[0], all=[], home=homePoint(list), hl=home&&L.latLng(home[0],home[1]);
+  // 地図の範囲と円の大きさは、いつものスタート地点から3km以内で始めたコースで決める（大会など遠くのコースは線だけ）
+  const near=r=>!hl||hl.distanceTo([r.pts[0][0],r.pts[0][1]])<3000;
+  [...list].reverse().forEach(r=>{const seg=segments(r.pts), top=r===latest, d=new Date(r.start);
+    L.polyline(seg,{color:'#fff',weight:top?8:6,opacity:top?.9:.45,lineJoin:'round',interactive:false}).addTo(tmLayers);
+    L.polyline(seg,{color:ac,weight:top?5:3.5,opacity:top?1:.5,lineJoin:'round'}).bindPopup(`${mdw(d)}　${(r.dist/1000).toFixed(2)}km　${fmtP(r.ms,r.dist)}/km`).addTo(tmLayers);
+    if(near(r))r.pts.forEach(p=>all.push([p[0],p[1]]))});
+  if(tmRings&&home){
+    const h=hl, far=all.reduce((m,p)=>Math.max(m,h.distanceTo(p)),0)/1000, n=Math.min(6,Math.max(2,Math.ceil(far)+1)), c=Math.SQRT1_2;
+    const fg='#33433d';  // 地図は明るい色なので、ダークでも濃い色の円にする
+    for(let k=1;k<=n;k++){
+      L.circle(h,{radius:k*1000,color:fg,weight:1.2,opacity:.55,dashArray:'4 6',fill:false,interactive:false}).addTo(tmLayers);
+      L.marker([home[0]+k*1000*c/111320,home[1]+k*1000*c/(111320*Math.cos(home[0]*Math.PI/180))],{interactive:false,keyboard:false,icon:L.divIcon({className:'ringlbl',html:`<span>往復${k*2}km</span>`,iconSize:[0,0]})}).addTo(tmLayers)}
+    L.circleMarker(h,{radius:5,color:'#fff',weight:2,fillColor:fg,fillOpacity:1,interactive:false}).addTo(tmLayers);
+  }
+  const mx=list.reduce((m,r)=>Math.max(m,r.dist),0)/1000;
+  $('tMapNote').textContent=`${list.length}回分・最長 ${mx.toFixed(1)}km`;
+  if(refit&&all.length)tMap.fitBounds(L.latLngBounds(all),{padding:[18,18],maxZoom:16});
+}
+function tmSetAll(a){tmAll=a;$('tmR').setAttribute('aria-pressed',String(!a));$('tmA').setAttribute('aria-pressed',String(a));renderTodayMap()}
+$('tmR').onclick=()=>tmSetAll(false);$('tmA').onclick=()=>tmSetAll(true);
+$('tmRings').onclick=()=>{tmRings=!tmRings;$('tmRings').setAttribute('aria-pressed',String(tmRings));$('tmRings').textContent=tmRings?'距離の円を隠す':'距離の円を出す';renderTodayMap()};
+$('tmHere').onclick=()=>{
+  if(!navigator.geolocation||!tMap)return;
+  $('tmHere').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{$('tmHere').disabled=false;const ll=[p.coords.latitude,p.coords.longitude];
+    if(tmHereM)tmHereM.remove();
+    tmHereM=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2f7fc1',fillOpacity:1,interactive:false}).addTo(tMap);
+    tMap.setView(ll,Math.max(tMap.getZoom(),15))},
+    ()=>{$('tmHere').disabled=false;toast('現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
+
 /* ---------- Claudeに相談：記録とメニューの要約を作って、共有（Claudeアプリへ）かコピーで渡す ---------- */
 let askFocus=null;
 const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
