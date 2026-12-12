@@ -2,7 +2,7 @@
 
 | タスク | 型 | 状態 | 差し戻し | 備考 |
 |---|---|---|---|---|
-| T0 検査の道具（gate / lint / mutate） | B | 依頼中 | 0 | |
+| T0 検査の道具（gate / lint / mutate） | B | 確認済み（main未マージ） | 1 | 1回目：gate.js の集計が NaN になり失敗でも合格。修正後、失敗時に exit 1 を確認。合格側と mutate.js は R1 で実地確認 |
 | R1 コースの採点（route-core.js） | B | 依頼中 | 0 | tests/route-core.test.js は監督が作成済み |
 | R2 ルート検索とOSMデータの取得（route-api.js） | B | 未着手 | 0 | 公開サーバー：OSRM（歩行者）・Overpass。実通信なしで試せるよう、取得結果の見本（tests/fixtures/）でテスト |
 | R3 画面：スタート・ゴール指定と候補一覧（index.html） | B | 未着手 | 0 | 見た目は監督がスクリーンショットで確認 |
