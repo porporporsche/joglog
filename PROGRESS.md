@@ -2,7 +2,7 @@
 
 | タスク | 型 | 状態 | 差し戻し | 備考 |
 |---|---|---|---|---|
-| T0 検査の道具（gate / lint / mutate） | B | 依頼中 | 0 | |
+| T0 検査の道具（gate / lint / mutate） | B | 差し戻し1回目（dev/T0 は push 済み） | 1 | 変更ファイルは許可リスト内。①gate がテスト数を数えられず失敗を見逃す（`pass:` の正規表現が node の出力 `# pass N` と合わない）②mutate.js が `code[nm.index + nm[1]]` で落ちる（`nm[1].length` の誤り）。lint は問題なし |
 | R1 コースの採点（route-core.js） | B | 依頼中 | 0 | tests/route-core.test.js は監督が作成済み |
 | R2 ルート検索とOSMデータの取得（route-api.js） | B | 未着手 | 0 | 公開サーバー：OSRM（歩行者）・Overpass。実通信なしで試せるよう、取得結果の見本（tests/fixtures/）でテスト |
 | R3 画面：スタート・ゴール指定と候補一覧（index.html） | B | 未着手 | 0 | 見た目は監督がスクリーンショットで確認 |
