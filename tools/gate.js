@@ -23,10 +23,11 @@ const taskIdx = process.argv.indexOf('--task');
 const taskName = taskIdx >= 0 ? process.argv[taskIdx + 1] : null;
 
 // ===== 1. テスト =====
+const testFiles = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.test.js')).sort().map(f => 'tests/' + f);
 let testOutput;
 let testExitedWithCode = false;
 try {
-  testOutput = execSync('node --test --test-reporter=tap tests/', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  testOutput = execSync('node --test --test-reporter=tap ' + testFiles.map(f => '"' + f + '"').join(' '), { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 } catch (e) {
   testOutput = (e && e.stdout) ? e.stdout : '';
   testExitedWithCode = true;

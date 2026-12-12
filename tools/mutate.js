@@ -160,27 +160,34 @@ console.log('mutate: 対象位置 ' + mutations.length + '件');
 let killed = 0;
 const survivors = [];
 
-for (let idx = 0; idx < mutations.length; idx++) {
-  process.stdout.write('\rmutate: ' + (idx + 1) + ' / ' + mutations.length);
+try {
+  for (let idx = 0; idx < mutations.length; idx++) {
+    process.stdout.write('\rmutate: ' + (idx + 1) + ' / ' + mutations.length);
 
-  const rep = mutations[idx];
-  const mutated = applyMutation(original, rep);
+    const rep = mutations[idx];
+    const mutated = applyMutation(original, rep);
 
-  let isKilled = false;
-  try {
-    execSync('node ' + testFile, { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 10000 });
-    // テストが通った → 生き残り
-    isKilled = false;
-  } catch (e) {
-    // テストが失敗した → 倒した（タイムアウト含む）
-    isKilled = true;
+    let isKilled = false;
+    // 壊したコードを対象ファイルに書いてからテストを実行する（終了コード0なら生き残り）
+    fs.writeFileSync(targetPath, mutated);
+    try {
+      execSync('node --test "' + testFile + '"', { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 10000 });
+      isKilled = false;
+    } catch (e) {
+      // テストが失敗した → 倒した（タイムアウト含む）
+      isKilled = true;
+    }
+
+    if (!isKilled) {
+      survivors.push(rep.pos + ': ' + rep.from + ' → ' + rep.to);
+    } else {
+      killed++;
+    }
   }
 
-  if (!isKilled) {
-    survivors.push(rep.pos + ': ' + rep.from + ' → ' + rep.to);
-  } else {
-    killed++;
-  }
+} finally {
+  // 途中で止まっても対象ファイルを必ず元に戻す
+  fs.writeFileSync(targetPath, original);
 }
 
 console.log('\nmutate: 倒した ' + killed + ' / 生き残り ' + survivors.length);
