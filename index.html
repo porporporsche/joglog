@@ -392,7 +392,7 @@ body.vm .meter{border-color:transparent}
 .laptbl .lr .n{font-size:13px;color:var(--muted)} .laptbl .lr .p{font-family:var(--mono);font-size:17px;font-weight:700}
 .laptbl .lr .j{font-size:12px;font-weight:700} .j.ok{color:var(--accent)} .j.fast{color:var(--warn)} .j.slow{color:var(--slow)}
 .laptbl .empty{font-size:13px;color:var(--muted);padding:6px 4px}
-.tall{height:340px!important}
+.tall{height:300px!important}
 /* メニュー（週） */
 .phbar{display:flex;gap:3px;height:28px;border-radius:10px;overflow:hidden;font-size:11px;font-weight:700;position:relative}
 .phbar>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap}
@@ -517,6 +517,10 @@ body.vm .meter{border-color:transparent}
           <div class="gsrc"><span id="gSrc"></span><button id="gReset" hidden>メニューに戻す</button></div>
           <div class="cploss" id="mLossRow">号砲からスタートラインまで<button id="mLossM" aria-label="30秒減らす">−30秒</button><b id="mLoss">0:00</b><button id="mLossP" aria-label="30秒増やす">+30秒</button></div>
         </details>
+        <div class="msg" id="msg"></div>
+        <div class="rmap tall" id="mainMap" aria-label="走っている場所とコースの地図" hidden></div>
+        <canvas id="map" class="tall" aria-label="走行ルート"></canvas>
+        <div class="cap" id="mapCap"></div>
       </section>
       <section class="page meter" aria-label="区間とラップ">
         <div class="phead"><span class="mtitle">区間とラップ</span><span class="pkm" id="sgKm"></span></div>
@@ -524,15 +528,8 @@ body.vm .meter{border-color:transparent}
         <div class="sgvoice" id="sgVoice" hidden></div>
         <div class="laptbl" id="lapTbl"></div>
       </section>
-      <section class="page meter" aria-label="地図">
-        <div class="phead"><span class="mtitle">地図</span></div>
-        <div class="msg" id="msg"></div>
-        <div class="rmap tall" id="mainMap" aria-label="走行ルートの地図" hidden></div>
-        <canvas id="map" class="tall" aria-label="走行ルート"></canvas>
-        <div class="cap" id="mapCap"></div>
-      </section>
     </div>
-    <div class="pdots" id="pDots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="pdots" id="pDots" aria-hidden="true"><i></i><i></i></div>
   </div>
 
   <div class="view" data-view="plan" hidden>
@@ -879,7 +876,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v21';   // sw.js の VERSION と合わせる
+const APP_VERSION='v22';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -973,7 +970,9 @@ function setRoute(rm,pts,follow){
   if(!pts.length)return;
   const fg=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim();
   const s0=pts[0],e=pts[pts.length-1],dot=(p,c)=>L.circleMarker([p[0],p[1]],{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(rm.dots);
-  dot(s0,accent());dot(e,fg);
+  dot(s0,accent());
+  if(follow)L.circleMarker([e[0],e[1]],{radius:9,color:'#fff',weight:3,fillColor:'#2f7fc1',fillOpacity:1}).addTo(rm.dots);  // 今いる場所は青い点
+  else dot(e,fg);
   if(follow){  // 走っている間は今いる場所を中心に（拡大率はそのまま）
     rm.m.setView([e[0],e[1]],rm.fitted?rm.m.getZoom():16,{animate:rm.fitted});rm.fitted=true;
   }else if(pts.length>1){rm.m.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),{padding:[22,22]});rm.fitted=false}
@@ -2458,7 +2457,7 @@ function pagerSync(){
   const p=$('pager'),i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth+16));
   document.querySelectorAll('#pDots i').forEach((e,k)=>e.classList.toggle('on',k===i));
   if(i===1)renderSegPage();
-  if(i===2){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0)}
+  if(i===0){draw();if(mainMap)setTimeout(()=>{mainMap.m.invalidateSize();draw()},0)}
 }
 $('pager').addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(pagerSync,80)},{passive:true});
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab==='plan'&&view==='plan'){planWk=null;renderPlan()}showView(t.dataset.tab)});
