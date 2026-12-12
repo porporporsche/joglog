@@ -442,6 +442,9 @@ body.vm .meter{border-color:transparent}
 .dbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dbtns button{padding:13px;font-size:14px;font-weight:600}
 #dMap .rmap,#dMap canvas{height:280px}
+#dSpd{width:100%;height:180px;display:block;touch-action:pan-y;cursor:crosshair;background:transparent;border:0}
+.dspcap{font-size:13px;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);min-height:1.5em}
+.dspcap b{color:var(--fg)}
 .chip.k-tempo,.sbar i.k-tempo,.sgi.k-tempo .bar i,.segchip.k-tempo{background:var(--accent);color:var(--accent-fg)}
 .slines b.k-tempo,.sgi .h b.k-tempo{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:2000;max-width:90vw;text-align:center}
@@ -585,6 +588,11 @@ body.vm .meter{border-color:transparent}
       <div class="splits" id="dChart"></div>
       <div class="sxax" id="dAxis"></div>
       <div class="slegend"><span><i class="c-ok"></i>目標±10秒</span><span><i class="c-slow"></i>少し遅い</span><span><i class="c-vslow"></i>1分以上遅い</span></div>
+    </section>
+    <section class="meter" id="dSpdBox">
+      <div class="phead"><span class="mtitle">距離と速さ</span><span class="pkm">なぞると値が出ます</span></div>
+      <canvas id="dSpd" role="img" aria-label="走った距離ごとの速さのグラフ"></canvas>
+      <div class="dspcap" id="dSpdCap" aria-live="polite"></div>
     </section>
     <section class="meter dparts" id="dParts"></section>
     <div class="dnote" id="dNote" hidden></div>
@@ -839,7 +847,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v17';   // sw.js の VERSION と合わせる
+const APP_VERSION='v18';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -996,7 +1004,7 @@ function speedProfile(r){
   return v.length>=3?{v:cleanSpd(v.map(x=>Math.round(x*10))).map(x=>x/10),measured:false}:null;
 }
 const harmonic=v=>v.length?v.length/v.reduce((s,x)=>s+1/Math.max(x,0.5),0):0;  // 同じ距離ごとの時速の平均
-function drawSpeed(cv,pf){
+function drawSpeed(cv,pf,mark){
   // GPSの揺れをならすため、前後3区間（300m）の移動平均で描く
   const raw=pf.v, sm=raw.map((_,i)=>{const w=raw.slice(Math.max(0,i-1),i+2);return w.reduce((a,b)=>a+b,0)/w.length});
   const avg=harmonic(raw), max=Math.max(...sm), min=Math.min(...sm);
@@ -1017,7 +1025,10 @@ function drawSpeed(cv,pf){
   // 距離の目盛り（km）
   const km=sm.length*SPD_STEP/1000,ks=km>12?5:km>5?2:1;g.fillStyle=col('--muted');g.textAlign='center';
   for(let k=ks;k<km;k+=ks)g.fillText(k+'km',left+pw*k/km,h-bottom/2);
-  return {avg,max,min};
+  // なぞった位置の縦線と点
+  if(mark!=null&&sm[mark]!=null){g.strokeStyle=col('--fg');g.lineWidth=1;g.beginPath();g.moveTo(x(mark),top);g.lineTo(x(mark),top+ph);g.stroke();
+    g.fillStyle=col('--accent');g.beginPath();g.arc(x(mark),y(sm[mark]),4.5,0,7);g.fill()}
+  return {avg,max,min,sm,left,pw};
 }
 function renderHist(){listHist();draw();renderPlan();renderCoach();renderToday();if(view==='detail')renderDetail()}  // 履歴が変わったら関係する表示をまとめて更新
 function exportGpx(r){
@@ -2343,6 +2354,21 @@ function renderDetail(){
     const note=$('dNote');
     if(k>0){note.hidden=false;note.textContent=`${k}kmまでは平均 ${fmtPace(avg(sp.slice(0,k)))}/km。${k+1}km以降は ${fmtPace(avg(sp.slice(k)))}/km に落ちています。`+(ref.label==='目標'?'ロング走で距離に脚を慣らすと、後半の失速が減ります。':'')}
     else if(n>=5&&sp.every((p,i)=>Math.abs(p-tAt(i).pace)<=tAt(i).tol+5)){note.hidden=false;note.textContent=`最後まで${ref.label}ペースの範囲で走れました。`}
+  }
+  // 距離と速さ（100mごと、前後をならした線）
+  const pf=speedProfile(r), cv=$('dSpd'), cap=$('dSpdCap');
+  $('dSpdBox').hidden=!pf;
+  if(pf){
+    const kp=v=>`${v.toFixed(1)}km/h（${fmtPace(3600/v)}/km）`;
+    const st=drawSpeed(cv,pf), base=`平均（点線） <b>${st.avg.toFixed(1)}</b>km/h・最高 ${st.max.toFixed(1)}・最低 ${st.min.toFixed(1)}`;
+    cap.innerHTML=base;
+    const at=e=>{const b=cv.getBoundingClientRect(),i=Math.floor((e.clientX-b.left-st.left)/st.pw*st.sm.length);return Math.max(0,Math.min(st.sm.length-1,i))};
+    const show=e=>{const i=at(e);drawSpeed(cv,pf,i);cap.innerHTML=`<b>${((i+1)*SPD_STEP/1000).toFixed(1)}km</b> 地点：<b>${kp(st.sm[i])}</b>`};
+    cv.onpointerdown=e=>{clearTimeout(cv._t);show(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+    cv.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')show(e)};
+    cv.onpointerup=cv.onpointercancel=()=>{clearTimeout(cv._t);cv._t=setTimeout(()=>{drawSpeed(cv,pf);cap.innerHTML=base},1500)};
+    cv.onpointerleave=e=>{if(e.pointerType==='mouse'){drawSpeed(cv,pf);cap.innerHTML=base}};
+    cv.setAttribute('aria-label',`走った距離ごとの速さのグラフ。平均 ${kp(st.avg)}、最高 ${st.max.toFixed(1)}km/h、最低 ${st.min.toFixed(1)}km/h`);
   }
   const hasPts=!!(r.pts&&r.pts.length>1);
   $('dRoute').hidden=!hasPts;$('dGpx').hidden=ART||!hasPts;
