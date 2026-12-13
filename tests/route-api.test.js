@@ -26,7 +26,10 @@ function replayFetch(name, opt) {
     calls.push(url);
     if (url.includes('overpass')) {
       if (opt.overpassDown) return Promise.reject(new Error('down'));
-      const hit = op.find(o => 'data=' + encodeURIComponent(o.query) === init.body);
+      // 見本は記録時の問い合わせ文。制限時間（timeout:NN）の違いは無視して照合する
+      const norm = q => q.replace(/\[timeout:\d+\]/, '');
+      const body = norm(decodeURIComponent(init.body.replace(/^data=/, '')));
+      const hit = op.find(o => norm(o.query) === body);
       return hit ? res(hit.json) : Promise.reject(new Error('no fixture'));
     }
     if (opt.osrmDown) return Promise.reject(new Error('down'));
@@ -179,7 +182,7 @@ test('findRoutes：別の地点。目標に合わない最短ルートは外す'
 test('findRoutes：地図データが取れなくても候補は返す', async () => {
   const msgs = [];
   const f = replayFetch('yoyogi-loop', { overpassDown: true });
-  const r = await Api.findRoutes(HOME, HOME, 5000, { fetch: f, onProgress: m => msgs.push(m) });
+  const r = await Api.findRoutes(HOME, HOME, 5000, { fetch: f, onProgress: m => msgs.push(m), sleep: () => Promise.resolve() });
   assert.strictEqual(r.osmOk, false);
   r.routes.forEach(x => { assert.strictEqual(x.score, 40); assert.strictEqual(x.osmOk, false); });
   // 1本ごとに 3 サーバー × 2 周
@@ -202,8 +205,10 @@ test('findRoutes：Overpass の失敗（HTTPエラー・中身のエラー）は
     if (used.length === 2) return res({ elements: [], remark: 'runtime error: Query timed out' });
     return res({ elements: [{ type: 'node', id: 1, lat: 35.68, lon: 139.7027, tags: { highway: 'traffic_signals' } }] });
   };
-  const r = await Api.findRoutes(HOME, HOME, 5000, { fetch: f });
+  const waits = [];
+  const r = await Api.findRoutes(HOME, HOME, 5000, { fetch: f, sleep: ms => { waits.push(ms); return Promise.resolve(); } });
   assert.deepStrictEqual(used, Api.OVERPASS);
+  assert.deepStrictEqual(waits, [1500, 1500]);
   assert.strictEqual(r.routes[0].osmOk, true);
   assert.ok(r.routes[0].signals >= 1);
 });
@@ -250,4 +255,19 @@ test('findRoutes：中継地点を OSRM に渡し、長さが目標と違って�
   assert.ok(!urls[0].includes('alternatives'));
   assert.strictEqual(r.routes.length, 1);
   assert.strictEqual(r.routes[0].label, '中継地点どおり');
+});
+
+test('scoreRoutes：点数がつかなかった候補を取り直せる', async () => {
+  const log = fixture('yoyogi-loop');
+  const first = await Api.findRoutes(HOME, HOME, 5000, { fetch: replayFetch('yoyogi-loop', { overpassDown: true }), sleep: () => Promise.resolve() });
+  assert.strictEqual(first.osmOk, false);
+  const again = await Api.scoreRoutes(first.routes, first.targetM, { fetch: replayFetch('yoyogi-loop') });
+  assert.strictEqual(again.osmOk, true);
+  assert.strictEqual(again.routes[0].label, '西まわり');
+  again.routes.forEach(x => assert.ok(x.osmOk));
+  assert.ok(log.length > 0);
+});
+
+test('overpassQuery：サーバー側の制限時間は 60 秒', () => {
+  assert.ok(Api.overpassQuery([{ coords: [HOME, GYOEN] }]).startsWith('[out:json][timeout:60];'));
 });

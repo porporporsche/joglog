@@ -483,6 +483,7 @@ body.vm .meter{border-color:transparent}
 .rmain b{font-size:15px}.rsub{font-size:13px}.rtags{font-size:12px;color:var(--muted)}
 .rsc{flex:none;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.rsc small{font-size:11px;font-weight:600;margin-left:1px}
 #rUse{width:100%;padding:14px;font-size:16px;font-weight:700}
+#rRescore{width:100%;padding:12px;font-size:14px}
 .rnote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
 .rpinw{background:none;border:0}
 .rpin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px var(--sans);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
@@ -949,7 +950,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v25';   // sw.js の VERSION と合わせる
+const APP_VERSION='v26';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -2608,7 +2609,7 @@ $('tmHere').onclick=()=>{
 };
 
 /* ---------- コースを探す：スタートとゴールを地図で置き、走りやすい候補を点数つきで並べる（route-core.js・route-api.js） ---------- */
-let rVias=[],rViaMode=false;   // 中継地点のピン（置いた順）
+let rVias=[],rViaMode=false,rDoneMsg=false;   // 中継地点のピン（置いた順）
 let rMap=null,rLayers=null,rStartM=null,rGoalM=null,rLoop=true,rKm=5,rRes=null,rSel=0,rBusy=false,rInit=false,rFit=false;
 const pct=x=>Math.round(x*100)+'%';
 function renderCourseChip(){
@@ -2628,6 +2629,13 @@ function rPin(ll,kind){
   return m;
 }
 const VIA_MAX=5;
+// タップした位置から 32px 以内でいちばん近い候補の番号（なければ -1）
+function rNearest(ll){
+  const p=rMap.latLngToLayerPoint(ll);let best=-1,bd=32;
+  rRes.routes.forEach((r,i)=>{const q=r.coords.map(c=>rMap.latLngToLayerPoint(c));
+    for(let k=0;k+1<q.length;k++){const d=L.LineUtil.pointToSegmentDistance(p,q[k],q[k+1]);if(d<bd){bd=d;best=i}}});
+  return best;
+}
 function rViaIcon(n){return L.divIcon({className:'rpinw',html:`<span class="rpin v">${n}</span>`,iconSize:[24,24],iconAnchor:[12,12]})}
 function rAddVia(ll){
   if(rVias.length>=VIA_MAX){toast(`中継地点は${VIA_MAX}か所までです`);return}
@@ -2647,20 +2655,35 @@ function rRender(){
   $('rmLoop').setAttribute('aria-pressed',String(rLoop));$('rmAB').setAttribute('aria-pressed',String(!rLoop));
   $('rVia').setAttribute('aria-pressed',String(rViaMode));
   $('rVia').textContent=rViaMode?'中継地点を置き終える':rVias.length?`中継地点（${rVias.length}）`:'中継地点を置く';
-  $('rHint').textContent=rBusy?'':rViaMode?`地図をタップすると中継地点が増えます（${rVias.length}/${VIA_MAX}）。番号の順に通ります。ピンをタップすると消せます`:!rStartM?'地図をタップしてスタート地点（S）を置きます':!rLoop&&!rGoalM?'地図をタップしてゴール地点（G）を置きます':
+  $('rHint').textContent=rBusy?'':rRes&&!rViaMode?'線をタップするとそのコースを選べます。ピンを動かすと探し直しになります':rViaMode?`地図をタップすると中継地点が増えます（${rVias.length}/${VIA_MAX}）。番号の順に通ります。ピンをタップすると消せます`:!rStartM?'地図をタップしてスタート地点（S）を置きます':!rLoop&&!rGoalM?'地図をタップしてゴール地点（G）を置きます':
     rVias.length?(rLoop?`S → ${rVias.map((_,i)=>i+1).join(' → ')} → S の順に通るコースを探します`:`S → ${rVias.map((_,i)=>i+1).join(' → ')} → G の順に通るコースを探します`):
     rLoop?'S に戻ってくる周回コースを探します。S は動かせます':'S と G は動かせます。地図をタップすると G が移ります';
   $('rGo').disabled=rBusy||!rStartM||(!rLoop&&!rGoalM);
+  if(!rRes&&!rBusy&&rDoneMsg){$('rStatus').textContent='';rDoneMsg=false}  // 条件を変えたら前の結果の案内を消す
   if(!rMap)return;
   rLayers.clearLayers();
   const line=(c,o)=>L.polyline(c,Object.assign({lineJoin:'round',lineCap:'round'},o)).addTo(rLayers);
   if(rRes){
-    rRes.routes.forEach((r,i)=>{if(i!==rSel)line(r.coords,{color:'#5b6670',weight:4,opacity:.55}).on('click',()=>{rSel=i;rRender()})});
+    rRes.routes.forEach((r,i)=>{if(i!==rSel)line(r.coords,{color:'#5b6670',weight:4,opacity:.55,interactive:false})});
     const r=rRes.routes[rSel];
     if(r){line(r.coords,{color:'#fff',weight:9,opacity:.9,interactive:false});line(r.coords,{color:COURSE_COLOR,weight:5,opacity:1,interactive:false})}
     if(!rFit){rFit=true;const b=L.latLngBounds(rRes.routes.flatMap(x=>x.coords));if(b.isValid())rMap.fitBounds(b,{padding:[20,20]})}
   }else if(course&&!rStartM){line(course.coords,{color:COURSE_COLOR,weight:5,opacity:.8,dashArray:'2 9',interactive:false})}
   rList();
+}
+function rDoneText(res){
+  const miss=res.routes.filter(r=>!r.osmOk).length;
+  return !miss?`${res.routes.length}本の候補を、走りやすい順に並べました`:
+    miss===res.routes.length?'道の様子を調べられず、点数なしで並べています。地図データのサーバーが混んでいるようです。少し待って「点数を取り直す」を押してください':
+    `${res.routes.length}本の候補を並べました（${miss}本は点数なし。「点数を取り直す」で付くことがあります）`;
+}
+function rRescore(){
+  if(rBusy||!rRes)return;
+  const keep=rRes.routes[rSel];rBusy=true;rRender();
+  window.JogRouteApi.scoreRoutes(rRes.routes,rRes.targetM,{onProgress:t=>$('rStatus').textContent=t+'…'})
+    .then(res=>{rRes=res;rSel=Math.max(0,res.routes.findIndex(r=>r.coords===keep.coords));rDoneMsg=true;$('rStatus').textContent=rDoneText(res)})
+    .catch(()=>{$('rStatus').textContent='点数を取り直せませんでした。時間をおいてお試しください'})
+    .finally(()=>{rBusy=false;rRender()});
 }
 function rList(){
   const el=$('rList');
@@ -2674,8 +2697,10 @@ function rList(){
       (r.osmOk?`<span class="rtags">緑 ${pct(r.greenRatio)}・遊歩道 ${pct(r.pathRatio)}・大通り ${pct(r.bigRatio)}・信号 ${r.signals}か所</span>`:'<span class="rtags">道の様子を調べられませんでした</span>')+
       `</span><span class="rsc">${r.osmOk?r.score+'<small>点</small>':'—'}</span></button>`}).join('')+
     `<button type="button" class="primary" id="rUse">${rSel+1}番のコースで走る</button>`+
+    (rs.some(r=>!r.osmOk)?`<button type="button" id="rRescore"${rBusy?' disabled':''}>点数を取り直す</button>`:'')+
     `<div class="rnote">点数は、公園や川沿いなど緑が多いほど、遊歩道が多いほど高く、大通りと信号が多いほど低くなります（100点満点）。時間は今日の目標ペース ${fmtPace(tg.pace)}/km での目安です。<br>ルート：OSRM／地図データ：© OpenStreetMap の協力者</div>`;
   el.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>{rSel=+b.dataset.i;rRender()});
+  if($('rRescore'))$('rRescore').onclick=rRescore;
   $('rUse').onclick=()=>{const r=rs[rSel];
     saveCourse({label:r.label,lengthM:Math.round(r.lengthM),score:r.score,osmOk:r.osmOk,loop:rLoop,at:Date.now(),
       coords:r.coords.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});
@@ -2692,7 +2717,10 @@ async function renderRoute(){
   if(!rMap){
     rMap=L.map($('rMap'),{maxZoom:19});addTiles(rMap,t=>{if(t)$('rStatus').textContent=t});rLayers=L.layerGroup().addTo(rMap);
     rMap.on('click',e=>{if(rBusy)return;const ll=[e.latlng.lat,e.latlng.lng];
-      if(rViaMode&&rStartM)rAddVia(ll);else rSet(!rStartM||rLoop?'s':'g',ll);rRender()});
+      if(rViaMode&&rStartM)rAddVia(ll);
+      else if(rRes){const i=rNearest(e.latlng);if(i>=0&&i!==rSel){rSel=i;rRender()}return}  // 結果があるときは、タップで近い線を選ぶだけ
+      else rSet(!rStartM||rLoop?'s':'g',ll);
+      rRender()});
   }
   if(!rInit){rInit=true;rKm=rDefaultKm();
     const rs=history.filter(r=>r.pts&&r.pts.length>1&&r.dist>=100), home=rs.length?homePoint(rs):null;
@@ -2725,7 +2753,7 @@ $('rGo').onclick=()=>{
   rBusy=true;rViaMode=false;rRes=null;rFit=false;rRender();$('rStatus').textContent='ルートを探しています…';
   window.JogRouteApi.findRoutes([s.lat,s.lng],[g.lat,g.lng],rKm*1000,{vias:rVias.map(m=>{const p=m.getLatLng();return [p.lat,p.lng]}),onProgress:t=>$('rStatus').textContent=t+'…'})
     .then(res=>{rRes=res;rSel=0;
-      $('rStatus').textContent=res.osmOk?`${res.routes.length}本の候補を、走りやすい順に並べました`:'道の様子を調べられなかったため、点数なしで並べています（地図データのサーバーが混んでいます。少し待って探し直すと点数が付きます）'})
+      rDoneMsg=true;$('rStatus').textContent=rDoneText(res)})
     .catch(e=>{$('rStatus').textContent=(e&&e.message||'ルートを探せませんでした')+'。電波の状態を確認して、もう一度お試しください。'})
     .finally(()=>{rBusy=false;rRender()});
 };

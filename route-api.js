@@ -127,7 +127,7 @@
       parts.push('way["waterway"~"^(river|stream|canal|riverbank)$"](around:60,' + a + ');');
       parts.push('node["highway"="traffic_signals"](around:20,' + a + ');');
     });
-    return '[out:json][timeout:25];(' + parts.join('') + ');out geom qt;';
+    return '[out:json][timeout:60];(' + parts.join('') + ');out geom qt;';
   }
 
   function geomToCoords(g) {
@@ -199,9 +199,13 @@
     }, function (err) { if (timer) clearTimeout(timer); throw err; });
   }
 
-  // サーバーを順に試す（2周まで）。成功しても中身がエラー（remark）なら次へ
-  function fetchOverpass(fetchFn, query) {
+  function sleepMs(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  // サーバーを順に試す（2周まで）。失敗したら少し待ってから次へ（混雑・回数制限への配慮）
+  // 中身がエラー（remark）でも失敗とみなす
+  function fetchOverpass(fetchFn, query, sleep) {
     var list = OVERPASS.concat(OVERPASS), i = 0;
+    sleep = sleep || sleepMs;
     function next() {
       if (i >= list.length) return Promise.reject(new Error('地図データを取得できませんでした'));
       var url = list[i++];
@@ -209,12 +213,42 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'data=' + encodeURIComponent(query)
-      }, 30000).then(function (j) {
+      }, 65000).then(function (j) {
         if (!j || !j.elements || (j.remark && /error|timed out/i.test(j.remark))) throw new Error('overpass');
         return j;
-      }).catch(next);
+      }).catch(function () { return sleep(i <= OVERPASS.length ? 1500 : 4000).then(next); });
     }
     return next();
+  }
+
+  // 候補を1本ずつ地図データで採点し、並べ替えて返す。取り直し（点数がつかなかったとき）にも使う
+  // routes：[{coords, label, duration}]
+  function scoreRoutes(routes, T, opts) {
+    opts = opts || {};
+    var fetchFn = opts.fetch || (typeof fetch !== 'undefined' ? fetch.bind(root) : null);
+    var progress = opts.onProgress || function () {};
+    var elements = [], okFlags = [];
+    var chain = Promise.resolve();
+    routes.forEach(function (r, idx) {
+      chain = chain.then(function () {
+        progress('道の様子を調べています（' + (idx + 1) + '/' + routes.length + '）');
+        return fetchOverpass(fetchFn, overpassQuery([r]), opts.sleep).then(function (j) {
+          elements = elements.concat(j.elements); okFlags[idx] = true;
+        }, function () { okFlags[idx] = false; });
+      });
+    });
+    return chain.then(function () {
+      var osm = parseOverpass({ elements: elements });
+      var scored = routes.map(function (r, idx) {
+        var sc = Core.scoreRoute({ coords: r.coords }, osm);
+        sc.coords = r.coords;
+        sc.label = r.label;
+        sc.duration = r.duration;
+        sc.osmOk = !!okFlags[idx];
+        return sc;
+      });
+      return { routes: Core.rankRoutes(scored, T), osmOk: okFlags.some(Boolean), targetM: T };
+    });
   }
 
   // スタート・ゴール・目標距離から、採点済みの候補を並べて返す
@@ -246,28 +280,7 @@
       if (!T) T = routes[0].distance;
       var kept = routes.filter(function (r) { return r.distance >= T * KEEP_MIN && r.distance <= T * KEEP_MAX; });
       if (kept.length && !vias.length) routes = kept; // 中継地点があれば、指定どおりのコースは長さで外さない
-      var elements = [], okFlags = [];
-      var c2 = Promise.resolve();
-      routes.forEach(function (r, idx) {
-        c2 = c2.then(function () {
-          progress('道の様子を調べています（' + (idx + 1) + '/' + routes.length + '）');
-          return fetchOverpass(fetchFn, overpassQuery([r])).then(function (j) {
-            elements = elements.concat(j.elements); okFlags[idx] = true;
-          }, function () { okFlags[idx] = false; });
-        });
-      });
-      return c2.then(function () {
-        var osm = parseOverpass({ elements: elements });
-        var scored = routes.map(function (r, idx) {
-          var s = Core.scoreRoute({ coords: r.coords }, osm);
-          s.coords = r.coords;
-          s.label = r.label;
-          s.duration = r.duration;
-          s.osmOk = !!okFlags[idx];
-          return s;
-        });
-        return { routes: Core.rankRoutes(scored, T), osmOk: okFlags.some(Boolean), targetM: T };
-      });
+      return scoreRoutes(routes, T, opts);
     });
   }
 
@@ -281,6 +294,7 @@
     parseOverpass: parseOverpass,
     dedupe: dedupe,
     findRoutes: findRoutes,
+    scoreRoutes: scoreRoutes,
     OVERPASS: OVERPASS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
