@@ -207,3 +207,47 @@ test('findRoutes：Overpass の失敗（HTTPエラー・中身のエラー）は
   assert.strictEqual(r.routes[0].osmOk, true);
   assert.ok(r.routes[0].signals >= 1);
 });
+
+test('planVias：中継地点を置いた順に通る', () => {
+  const v1 = Api.destPoint(HOME, 0, 800), v2 = Api.destPoint(HOME, 90, 800);
+  const plans = Api.planVias(HOME, HOME, 0, [v1, v2]);
+  assert.strictEqual(plans.length, 1);
+  assert.deepStrictEqual(plans[0].points, [HOME, v1, v2, HOME]);
+  assert.strictEqual(plans[0].label, '中継地点どおり');
+  assert.strictEqual(plans[0].alt, false);
+  // 直線で約 2.73 km。目標がそれ以下なら寄り道はつくらない
+  assert.strictEqual(Api.planVias(HOME, HOME, 2730 * 1.25, [v1, v2]).length, 1);
+});
+
+test('planVias：中継地点ありで目標が長ければ、いちばん長い区間で左右に寄り道', () => {
+  const v1 = Api.destPoint(HOME, 0, 300), far = Api.destPoint(HOME, 0, 2000);
+  const plans = Api.planVias(HOME, far, 5000, [v1]);
+  assert.deepStrictEqual(plans.map(p => p.label), ['中継地点どおり', '中継地点＋左に寄り道', '中継地点＋右に寄り道']);
+  plans.slice(1).forEach(p => {
+    // 寄り道の点は v1 と ゴールの間（いちばん長い区間）に入る
+    assert.strictEqual(p.points.length, 4);
+    assert.deepStrictEqual(p.points[1], v1);
+    assert.deepStrictEqual(p.points[3], far);
+    let L = 0; for (let i = 0; i + 1 < p.points.length; i++) L += Core.haversine(p.points[i], p.points[i + 1]);
+    assert.ok(Math.abs(L - 5000 / 1.25) < 5, L);
+  });
+  // 北向きの区間なので、左は西・右は東
+  assert.ok(plans[1].points[2][1] < HOME[1] && plans[2].points[2][1] > HOME[1]);
+});
+
+test('findRoutes：中継地点を OSRM に渡し、長さが目標と違っても外さない', async () => {
+  const urls = [];
+  const coords = [[139.7027, 35.6702], [139.7027, 35.69], [139.7027, 35.6702]];
+  const f = (url) => {
+    if (url.includes('overpass')) return res({ elements: [] });
+    urls.push(url);
+    return res({ code: 'Ok', routes: [{ distance: 9000, duration: 6000, geometry: { coordinates: coords } }] });
+  };
+  const v = [35.69, 139.7027];
+  const r = await Api.findRoutes(HOME, HOME, 3000, { fetch: f, vias: [v] });
+  assert.strictEqual(urls.length, 1);
+  assert.ok(urls[0].includes('139.7027,35.6702;139.7027,35.69;139.7027,35.6702?'));
+  assert.ok(!urls[0].includes('alternatives'));
+  assert.strictEqual(r.routes.length, 1);
+  assert.strictEqual(r.routes[0].label, '中継地点どおり');
+});

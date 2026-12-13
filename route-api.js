@@ -34,7 +34,8 @@
   }
 
   // 経由点の組み合わせを作る。返す値：[{points:[...], alt:true/false, label}]
-  function planVias(start, goal, targetM) {
+  function planVias(start, goal, targetM, vias) {
+    if (vias && vias.length) return planWithVias(start, goal, targetM, vias);
     var d = Core.haversine(start, goal);
     var out = [];
     if (d < LOOP_M) {
@@ -57,6 +58,31 @@
       var b = bearingOf(start, goal);
       out.push({ points: [start, destPoint(mid, b - 90, h), goal], alt: false, label: '左まわり' });
       out.push({ points: [start, destPoint(mid, b + 90, h), goal], alt: false, label: '右まわり' });
+    }
+    return out;
+  }
+
+  // 中継地点あり：S → 中継地点（置いた順）→ G。目標距離より短ければ、いちばん長い区間で左右に寄り道
+  function planWithVias(start, goal, targetM, vias) {
+    var pts = [start].concat(vias, [goal]);
+    var out = [{ points: pts, alt: false, label: '中継地点どおり' }];
+    var legs = [], Ls = 0, k = 0;
+    for (var i = 0; i + 1 < pts.length; i++) {
+      legs.push(Core.haversine(pts[i], pts[i + 1]));
+      Ls += legs[i];
+      if (legs[i] > legs[k]) k = i;
+    }
+    var L = targetM > 0 ? targetM / DETOUR : 0;
+    var d = legs[k];
+    if (L > Ls * 1.15 && d > 0) {
+      var want = d + (L - Ls); // この区間を回り道でこの長さにする
+      var h = Math.sqrt(Math.max(0, (want / 2) * (want / 2) - (d / 2) * (d / 2)));
+      var b = bearingOf(pts[k], pts[k + 1]);
+      var mid = destPoint(pts[k], b, d / 2);
+      [[-90, '左'], [90, '右']].forEach(function (side) {
+        var p2 = pts.slice(0, k + 1).concat([destPoint(mid, b + side[0], h)], pts.slice(k + 1));
+        out.push({ points: p2, alt: false, label: '中継地点＋' + side[1] + 'に寄り道' });
+      });
     }
     return out;
   }
@@ -197,7 +223,8 @@
     opts = opts || {};
     var fetchFn = opts.fetch || (typeof fetch !== 'undefined' ? fetch.bind(root) : null);
     var progress = opts.onProgress || function () {};
-    var plans = planVias(start, goal, targetM);
+    var vias = opts.vias || [];
+    var plans = planVias(start, goal, targetM, vias);
     var loop = plans.length && !plans[0].alt && Core.haversine(start, goal) < LOOP_M;
     var T = targetM > 0 ? targetM : (loop ? 5000 : 0);
     var found = [];
@@ -218,7 +245,7 @@
       var routes = dedupe(found);
       if (!T) T = routes[0].distance;
       var kept = routes.filter(function (r) { return r.distance >= T * KEEP_MIN && r.distance <= T * KEEP_MAX; });
-      if (kept.length) routes = kept;
+      if (kept.length && !vias.length) routes = kept; // 中継地点があれば、指定どおりのコースは長さで外さない
       var elements = [], okFlags = [];
       var c2 = Promise.resolve();
       routes.forEach(function (r, idx) {

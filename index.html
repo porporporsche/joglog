@@ -487,6 +487,8 @@ body.vm .meter{border-color:transparent}
 .rpinw{background:none;border:0}
 .rpin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px var(--sans);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .rpin.s{background:#1f8a4c}.rpin.g{background:#c0392b}
+.rpin.v{background:#7a4cc2;width:24px;height:24px;font-size:12px}
+#rVia[aria-pressed=true]{background:#7a4cc2;border-color:#7a4cc2;color:#fff}
 #askQ{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);resize:vertical}
 .askchips{display:flex;flex-wrap:wrap;gap:6px}
 .askchips button{flex:none;width:auto;min-height:36px;font-size:12px;padding:8px 12px;border-radius:999px;font-weight:500;line-height:1.3}
@@ -542,7 +544,7 @@ body.vm .meter{border-color:transparent}
     <section class="meter">
       <div class="rhint" id="rHint" role="status"></div>
       <div class="rmap" id="rMap" aria-label="スタートとゴールを置く地図"></div>
-      <div class="maptools"><button type="button" id="rHere">現在地をスタートに</button><button type="button" id="rClear">置き直す</button></div>
+      <div class="maptools"><button type="button" id="rHere">現在地をスタートに</button><button type="button" id="rVia" aria-pressed="false">中継地点を置く</button><button type="button" id="rClear">置き直す</button></div>
       <div class="seg rmode" role="group" aria-label="コースの形"><button type="button" id="rmLoop" aria-pressed="true">スタートに戻る</button><button type="button" id="rmAB" aria-pressed="false">別の場所がゴール</button></div>
       <div class="rdist"><button type="button" id="rMinus" aria-label="0.5km短く">−</button><span>距離 <b id="rKm">5</b> km</span><button type="button" id="rPlus" aria-label="0.5km長く">+</button></div>
       <button type="button" class="primary" id="rGo">コースを探す</button>
@@ -947,7 +949,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v24';   // sw.js の VERSION と合わせる
+const APP_VERSION='v25';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -2606,6 +2608,7 @@ $('tmHere').onclick=()=>{
 };
 
 /* ---------- コースを探す：スタートとゴールを地図で置き、走りやすい候補を点数つきで並べる（route-core.js・route-api.js） ---------- */
+let rVias=[],rViaMode=false;   // 中継地点のピン（置いた順）
 let rMap=null,rLayers=null,rStartM=null,rGoalM=null,rLoop=true,rKm=5,rRes=null,rSel=0,rBusy=false,rInit=false,rFit=false;
 const pct=x=>Math.round(x*100)+'%';
 function renderCourseChip(){
@@ -2624,6 +2627,16 @@ function rPin(ll,kind){
   m.on('dragend',()=>{rRes=null;rRender()});
   return m;
 }
+const VIA_MAX=5;
+function rViaIcon(n){return L.divIcon({className:'rpinw',html:`<span class="rpin v">${n}</span>`,iconSize:[24,24],iconAnchor:[12,12]})}
+function rAddVia(ll){
+  if(rVias.length>=VIA_MAX){toast(`中継地点は${VIA_MAX}か所までです`);return}
+  const m=L.marker(ll,{draggable:true,keyboard:false,icon:rViaIcon(rVias.length+1)}).addTo(rMap);
+  m.on('dragend',()=>{rRes=null;rRender()});
+  m.on('click',()=>{if(rBusy)return;m.remove();rVias=rVias.filter(x=>x!==m);rVias.forEach((x,i)=>x.setIcon(rViaIcon(i+1)));rRes=null;rRender()});  // タップで消す
+  rVias.push(m);rRes=null;
+}
+function rClearVias(){rVias.forEach(m=>m.remove());rVias=[]}
 function rSet(kind,ll){
   if(kind==='s'){if(rStartM)rStartM.setLatLng(ll);else rStartM=rPin(ll,'s')}
   else{if(rGoalM)rGoalM.setLatLng(ll);else rGoalM=rPin(ll,'g')}
@@ -2632,7 +2645,10 @@ function rSet(kind,ll){
 function rRender(){
   $('rKm').textContent=kmLabel(rKm);
   $('rmLoop').setAttribute('aria-pressed',String(rLoop));$('rmAB').setAttribute('aria-pressed',String(!rLoop));
-  $('rHint').textContent=rBusy?'':!rStartM?'地図をタップしてスタート地点（S）を置きます':!rLoop&&!rGoalM?'地図をタップしてゴール地点（G）を置きます':
+  $('rVia').setAttribute('aria-pressed',String(rViaMode));
+  $('rVia').textContent=rViaMode?'中継地点を置き終える':rVias.length?`中継地点（${rVias.length}）`:'中継地点を置く';
+  $('rHint').textContent=rBusy?'':rViaMode?`地図をタップすると中継地点が増えます（${rVias.length}/${VIA_MAX}）。番号の順に通ります。ピンをタップすると消せます`:!rStartM?'地図をタップしてスタート地点（S）を置きます':!rLoop&&!rGoalM?'地図をタップしてゴール地点（G）を置きます':
+    rVias.length?(rLoop?`S → ${rVias.map((_,i)=>i+1).join(' → ')} → S の順に通るコースを探します`:`S → ${rVias.map((_,i)=>i+1).join(' → ')} → G の順に通るコースを探します`):
     rLoop?'S に戻ってくる周回コースを探します。S は動かせます':'S と G は動かせます。地図をタップすると G が移ります';
   $('rGo').disabled=rBusy||!rStartM||(!rLoop&&!rGoalM);
   if(!rMap)return;
@@ -2676,7 +2692,7 @@ async function renderRoute(){
   if(!rMap){
     rMap=L.map($('rMap'),{maxZoom:19});addTiles(rMap,t=>{if(t)$('rStatus').textContent=t});rLayers=L.layerGroup().addTo(rMap);
     rMap.on('click',e=>{if(rBusy)return;const ll=[e.latlng.lat,e.latlng.lng];
-      rSet(!rStartM||rLoop?'s':'g',ll);rRender()});
+      if(rViaMode&&rStartM)rAddVia(ll);else rSet(!rStartM||rLoop?'s':'g',ll);rRender()});
   }
   if(!rInit){rInit=true;rKm=rDefaultKm();
     const rs=history.filter(r=>r.pts&&r.pts.length>1&&r.dist>=100), home=rs.length?homePoint(rs):null;
@@ -2695,7 +2711,10 @@ $('rHere').onclick=()=>{
     rSet('s',ll);rMap.setView(ll,Math.max(rMap.getZoom(),15));rRender()},
     ()=>{$('rHere').disabled=false;toast('現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 };
-$('rClear').onclick=()=>{if(rBusy)return;if(rStartM){rStartM.remove();rStartM=null}if(rGoalM){rGoalM.remove();rGoalM=null}rRes=null;$('rStatus').textContent='';rRender()};
+$('rVia').onclick=()=>{if(rBusy||!rMap)return;
+  if(!rStartM&&!rViaMode){toast('先にスタート地点（S）を置いてください');return}
+  rViaMode=!rViaMode;rRender()};
+$('rClear').onclick=()=>{if(rBusy)return;rClearVias();rViaMode=false;if(rStartM){rStartM.remove();rStartM=null}if(rGoalM){rGoalM.remove();rGoalM=null}rRes=null;$('rStatus').textContent='';rRender()};
 $('rmLoop').onclick=()=>{if(rBusy||rLoop)return;rLoop=true;if(rGoalM){rGoalM.remove();rGoalM=null}rRes=null;rRender()};
 $('rmAB').onclick=()=>{if(rBusy||!rLoop)return;rLoop=false;rRes=null;rRender()};
 $('rMinus').onclick=()=>{rKm=Math.max(1,rKm-0.5);rRes=null;rRender()};
@@ -2703,8 +2722,8 @@ $('rPlus').onclick=()=>{rKm=Math.min(42,rKm+0.5);rRes=null;rRender()};
 $('rGo').onclick=()=>{
   if(rBusy||!rStartM)return;
   const s=rStartM.getLatLng(), g=rLoop?s:rGoalM&&rGoalM.getLatLng();if(!g)return;
-  rBusy=true;rRes=null;rFit=false;rRender();$('rStatus').textContent='ルートを探しています…';
-  window.JogRouteApi.findRoutes([s.lat,s.lng],[g.lat,g.lng],rKm*1000,{onProgress:t=>$('rStatus').textContent=t+'…'})
+  rBusy=true;rViaMode=false;rRes=null;rFit=false;rRender();$('rStatus').textContent='ルートを探しています…';
+  window.JogRouteApi.findRoutes([s.lat,s.lng],[g.lat,g.lng],rKm*1000,{vias:rVias.map(m=>{const p=m.getLatLng();return [p.lat,p.lng]}),onProgress:t=>$('rStatus').textContent=t+'…'})
     .then(res=>{rRes=res;rSel=0;
       $('rStatus').textContent=res.osmOk?`${res.routes.length}本の候補を、走りやすい順に並べました`:'道の様子を調べられなかったため、点数なしで並べています（地図データのサーバーが混んでいます。少し待って探し直すと点数が付きます）'})
     .catch(e=>{$('rStatus').textContent=(e&&e.message||'ルートを探せませんでした')+'。電波の状態を確認して、もう一度お試しください。'})
