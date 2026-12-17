@@ -442,6 +442,19 @@ body.vm .meter{border-color:transparent}
 .c-ok{background:var(--c-ok)} .c-slow{background:var(--c-slow)} .c-vslow{background:var(--c-vslow)} .c-fast{background:var(--accent)}
 .sxax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:-6px}
 .slegend{display:flex;gap:14px;font-size:11px;flex-wrap:wrap}
+/* 1kmごとのペース：真ん中の線が目標。右に伸びるほど遅い、左に伸びるほど速い */
+.srows{display:flex;flex-direction:column;gap:5px;margin:8px 0 12px}
+.srow{display:grid;grid-template-columns:2.2em 1fr 3.3em 6.6em;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.srow.hd{font-size:11px;color:var(--muted)}
+.srow.hd .strack{height:auto;display:flex;justify-content:space-between}
+.srow.hd .strack::before{display:none}
+.srow .sk{color:var(--muted);text-align:right}
+.strack{position:relative;height:16px}
+.strack::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed var(--muted);opacity:.7}
+.strack b{position:absolute;top:3px;height:10px;border-radius:3px;min-width:6px}
+.srow .sp{font-weight:700;text-align:right}
+.srow .sd{font-size:12px;color:var(--muted);white-space:nowrap}
+.srow .sd.fast{color:var(--accent)}.srow .sd.slow{color:var(--c-slow)}.srow .sd.vslow{color:var(--c-vslow)}
 .slegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .dparts{gap:0;padding:6px 16px}
 .dpr{display:grid;grid-template-columns:1fr auto 80px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -666,10 +679,9 @@ body.vm .meter{border-color:transparent}
     <div class="dmenu" id="dMenu" hidden></div>
     <div class="dstats" id="dStats"></div>
     <section class="meter" id="dChartBox">
-      <div class="phead"><span class="mtitle">1kmごとのペース</span><span class="pkm">下に長いほど遅い</span></div>
-      <div class="splits" id="dChart"></div>
-      <div class="sxax" id="dAxis"></div>
-      <div class="slegend"><span><i class="c-ok"></i>目標±10秒</span><span><i class="c-slow"></i>少し遅い</span><span><i class="c-vslow"></i>1分以上遅い</span></div>
+      <div class="phead"><span class="mtitle">1kmごとのペース</span><span class="pkm" id="dRefLbl"></span></div>
+      <div class="srows" id="dChart"></div>
+      <div class="slegend"><span><i class="c-fast"></i>速い</span><span id="dOkLg"><i class="c-ok"></i>目標±10秒</span><span><i class="c-slow"></i>少し遅い</span><span><i class="c-vslow"></i>1分以上遅い</span></div>
     </section>
     <section class="meter" id="dSpdBox">
       <div class="phead"><span class="mtitle">距離と速さ</span><span class="pkm">なぞると値が出ます</span></div>
@@ -950,7 +962,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v26';   // sw.js の VERSION と合わせる
+const APP_VERSION='v27';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -2452,13 +2464,17 @@ function renderDetail(){
   const cls=(p,i)=>{const g=tAt(i),df=p-g.pace;return df<-g.tol?'c-fast':df<=g.tol?'c-ok':df<60?'c-slow':'c-vslow'};
   $('dChartBox').hidden=!has;$('dParts').hidden=!(has&&sp.length>=3);$('dNote').hidden=true;
   if(has){
-    const base=ref.pace-40, top=Math.max(...sp,ref.pace+60), H=126;
-    $('dChart').innerHTML=`<div class="ref"></div><span class="rl">${ref.label} ${fmtPace(ref.pace)}</span>`+
-      sp.map((p,i)=>`<i class="${cls(p,i)}" style="height:${Math.max(4,Math.round((p-base)/(top-base)*H))}px" title="${i+1}km ${fmtPace(p)}"></i>`).join('');
+    // 1kmごとに1行。真ん中の線が目標で、遅いほど右、速いほど左に棒が伸びる（差は90秒で頭打ち）
+    const n=sp.length, MAX=90;
+    $('dRefLbl').textContent=`${ref.label} ${fmtPace(ref.pace)}`+(ref.segs&&ref.segs.length>1?'（区間ごと）':'');
+    $('dChart').innerHTML=`<div class="srow hd" aria-hidden="true"><span></span><span class="strack"><span>← 速い</span><span>${ref.label}</span><span>遅い →</span></span><span></span><span></span></div>`+
+      sp.map((p,i)=>{const g=tAt(i), df=p-g.pace, c=cls(p,i), w=Math.min(Math.abs(df),MAX)/MAX*50;
+        const pos=c==='c-ok'?'left:calc(50% - 3px);width:6px':df<0?`right:50%;width:${w}%`:`left:50%;width:${w}%`;
+        const sd=c==='c-ok'?`<span class="sd">${ref.label}どおり</span>`:
+          `<span class="sd ${c.slice(2)}">${fmtDiff(Math.abs(df))}${df<0?'速い':'遅い'}</span>`;
+        return `<div class="srow"><span class="sk">${i+1}</span><span class="strack"><b class="${c}" style="${pos}"></b></span><span class="sp">${fmtPace(p)}</span>${sd}</div>`}).join('');
     $('dChart').setAttribute('role','img');$('dChart').setAttribute('aria-label',`1kmごとのペース：${sp.map((p,i)=>`${i+1}km ${fmtPace(p)}`).join('、')}`);
-    const n=sp.length, ticks=[...new Set([1,Math.round(n/4),Math.round(n/2),Math.round(n*3/4),n])].filter(v=>v>=1);
-    $('dAxis').innerHTML=ticks.map((v,i)=>`<span>${v}${i?'':'km'}</span>`).join('');
-    document.querySelector('#dChartBox .slegend span').lastChild.textContent=`${ref.label}±${Math.round(ref.tol)}秒`;
+    $('dOkLg').lastChild.textContent=`${ref.label}±${Math.round(ref.tol)}秒`;
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
     if(n>=3){
       const a=Math.round(n/3), b=Math.round(n*2/3), parts=[[0,a,`0〜${a}km`],[a,b,`${a}〜${b}km`],[b,n,`${b}km〜ゴール`]];
