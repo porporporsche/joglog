@@ -2,7 +2,7 @@
    - アプリ本体はキャッシュから即起動し、裏で最新版を取得（次回起動時に反映）
    - 地図部品（Leaflet）と、一度見た地図画像もキャッシュして圏外で再表示
    - 中身の見えない形式（opaque）の応答は保存容量を大きく消費するため保存しない */
-const VERSION='joglog-v27';
+const VERSION='joglog-v28';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const TILES = VERSION + '-tiles';
@@ -18,7 +18,8 @@ const SHELL_FILES = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './route-core.js',
-  './route-api.js'
+  './route-api.js',
+  './elev.js'
 ];
 
 self.addEventListener('install', e => {
@@ -34,7 +35,7 @@ self.addEventListener('activate', e => {
   })());
 });
 
-const isTile = url => /cyberjapandata\.gsi\.go\.jp|tile\.openstreetmap\.org/.test(url.hostname);
+const isTile = url => /cyberjapandata\.gsi\.go\.jp|tile\.openstreetmap\.org/.test(url.hostname) && !/\/xyz\/dem/.test(url.pathname);  // 標高タイルは結果を端末に保存するので、ここでは扱わない
 const isLib = url => /cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com/.test(url.hostname) && /leaflet/.test(url.pathname);
 
 async function trimTiles() {

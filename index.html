@@ -434,6 +434,20 @@ body.vm .meter{border-color:transparent}
 .dmenu{display:flex;gap:8px;justify-content:flex-end}
 .dmenu button{flex:none;padding:10px 14px;font-size:13px}
 .dstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dstats.four{grid-template-columns:repeat(4,minmax(0,1fr))}.dstats.four .v{font-size:20px}
+/* 健康の目安 */
+.hgoal{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.hrow .hl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.hrow .hl b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hbar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--c-slow);border-radius:999px}
+.hbar i.ok{background:var(--accent)}
+.hmsg{font-size:14px;line-height:1.6}
+.hweeks{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}
+.hweeks i{width:14px;height:14px;border-radius:3px;background:var(--line);display:inline-block}
+.hweeks i.ok{background:var(--accent)}
+#dEle{width:100%;height:150px;display:block;touch-action:pan-y;cursor:crosshair;background:transparent;border:0}
+.wrow{display:flex;align-items:center;gap:8px}.wrow input{width:6em}
 .dstats .k{font-size:12px;color:var(--muted)} .dstats .v{font-family:var(--mono);font-size:24px;font-weight:700}
 .splits{position:relative;height:150px;display:flex;gap:3px;align-items:flex-start;padding-top:20px}
 .splits .ref{position:absolute;left:0;right:0;top:18px;border-top:2px dashed var(--accent)}
@@ -637,6 +651,10 @@ body.vm .meter{border-color:transparent}
       <div class="aiout" id="aiOut" hidden></div>
     </div>
   </section>
+  <section class="meter" id="hCard">
+    <div class="planhead"><div class="mtitle">からだへの効果（今週）</div><div class="count" id="hWk"></div></div>
+    <div class="hgoal" id="hGoal"></div>
+  </section>
   <div class="histhead"><h2>履歴</h2><button class="small" id="addBtn">＋ あとから追加</button></div>
 
   <section class="meter" id="manual" hidden>
@@ -688,6 +706,11 @@ body.vm .meter{border-color:transparent}
       <canvas id="dSpd" role="img" aria-label="走った距離ごとの速さのグラフ"></canvas>
       <div class="dspcap" id="dSpdCap" aria-live="polite"></div>
     </section>
+    <section class="meter" id="dEleBox" hidden>
+      <div class="phead"><span class="mtitle">高度</span><span class="pkm">国土地理院の標高データ</span></div>
+      <canvas id="dEle" role="img" aria-label="走った距離ごとの高度のグラフ"></canvas>
+      <div class="dspcap" id="dEleCap" aria-live="polite"></div>
+    </section>
     <section class="meter dparts" id="dParts"></section>
     <div class="dnote" id="dNote" hidden></div>
     <div class="dbtns"><button type="button" id="dRoute">ルートを見る</button><button type="button" id="dGpx">GPXで保存</button></div>
@@ -734,6 +757,13 @@ body.vm .meter{border-color:transparent}
       </div>
     </section>
     <section class="meter">
+      <div class="mtitle">からだ</div>
+      <div class="form">
+        <label for="bWeight">体重 (kg)<span class="wrow"><input type="number" id="bWeight" min="25" max="200" step="0.1" inputmode="decimal" placeholder="例：65"></span></label>
+      </div>
+      <p class="hint">消費カロリーの計算（体重 × 距離 のおおよその値）に使います。この端末の中だけに保存します。</p>
+    </section>
+    <section class="meter">
       <div class="mtitle">音声</div>
       <label class="gvoice" for="gLapVoice"><input type="checkbox" id="gLapVoice" class="lapv">1kmごとのラップと区間の切り替えを読み上げる</label>
       <label class="gvoice" for="gVoice"><input type="checkbox" id="gVoice">速すぎ・遅すぎを音声と振動で知らせる</label>
@@ -773,6 +803,7 @@ body.vm .meter{border-color:transparent}
 
 <script src="route-core.js"></script>
 <script src="route-api.js"></script>
+<script src="elev.js"></script>
 <script>
 (()=>{
 const KEY_H='joglog.history.v1', KEY_CUR='joglog.current.v1';
@@ -962,7 +993,7 @@ function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v27';   // sw.js の VERSION と合わせる
+const APP_VERSION='v28';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -1635,7 +1666,101 @@ function dayStatus(x,act,td){
 const ttClass=t=>t==='tempo'||t==='int'||t==='rp'?'tt q':t==='long'||t==='race'?'tt lg':'tt';
 
 /* ---------- コーチのアドバイス（記録とメニューから自動で判断。通信なしで動く） ---------- */
+/* ---------- からだへの効果：消費カロリーと、善玉コレステロールを増やす運動量の目安 ---------- */
+const KEY_BODY='joglog.body.v1';
+var body=(()=>{try{return JSON.parse(localStorage.getItem('joglog.body.v1')||'{}')||{}}catch(e){return {}}})();
+function weightKg(){return body&&body.kg>0?body.kg:null}  // 初期化の順番に左右されないよう var と function で
+$('bWeight').value=weightKg()||'';
+$('bWeight').onchange=()=>{const v=parseFloat($('bWeight').value);body.kg=v>=25&&v<=200?v:null;try{localStorage.setItem(KEY_BODY,JSON.stringify(body))}catch(e){}
+  renderHealth();if(view==='detail')renderDetail()};
+function renderHealth(){
+  if(!$('hCard'))return;
+  const E=window.JogElev;if(!E){$('hCard').hidden=true;return}
+  const today=parseYmd(ymd(new Date())), mon=addDays(today,-((today.getDay()+6)%7)), nextMon=addDays(mon,7);
+  const inWk=(a,b)=>history.filter(r=>r.ms>0&&r.dist>0&&r.start>=a.getTime()&&r.start<b.getTime());
+  const w=E.weekGoal(inWk(mon,nextMon),weightKg());
+  $('hWk').textContent=`${mon.getMonth()+1}/${mon.getDate()}〜`;
+  const bar=(lbl,val,goal,unit,ok)=>`<div class="hrow"><div class="hl"><span>${lbl}</span><span><b>${val==null?'--':val.toLocaleString()}</b> / ${goal.toLocaleString()}${unit}</span></div>`+
+    `<div class="hbar" role="img" aria-label="${lbl} ${val==null?'未計算':val}${unit}（目安 ${goal}${unit}）"><i class="${ok?'ok':''}" style="width:${val==null?0:Math.min(100,val/goal*100)}%"></i></div></div>`;
+  // 直近8週で、週120分に届いた週
+  const wk=[];for(let i=7;i>=0;i--){const a=addDays(mon,-7*i);wk.push(E.weekGoal(inWk(a,addDays(a,7)),null).minOk)}
+  const done=w.minOk||w.kcalOk;
+  const msg=w.runs===0?'今週はまだ走っていません。':
+    done?`善玉（HDL）コレステロールを増やすのに必要とされる運動量に、今週は届いています。`:
+    `善玉（HDL）コレステロールを増やす目安まで、あと<b>${w.minLeft}分</b>${w.kcalLeft!=null?`（または ${w.kcalLeft.toLocaleString()} kcal）`:''}です。`;
+  $('hGoal').innerHTML=
+    bar('走った時間',w.minutes,E.HDL_MIN,'分',w.minOk)+
+    (weightKg()?bar('消費カロリー',w.kcal,E.HDL_KCAL,'kcal',w.kcalOk):`<p class="hint">設定で体重を入れると、消費カロリーも出ます。</p>`)+
+    `<div class="hmsg">${msg}${w.longest>=30?` 1回の時間が長いほど効果が大きいとされ、今週いちばん長い回は ${w.longest}分です。`:''}</div>`+
+    `<div class="hweeks" aria-label="直近8週で週120分に届いた週は${wk.filter(Boolean).length}週">${wk.map(b=>`<i class="${b?'ok':''}"></i>`).join('')}<span>直近8週：目安に届いた週 ${wk.filter(Boolean).length}</span></div>`+
+    `<p class="hint">目安は、日本の研究チームが25件の試験をまとめた結果（週に約120分または約900kcalの有酸素運動で、善玉コレステロールが平均 2.5mg/dL ほど増える）にもとづきます。効果には個人差があり、治療中の方は医師の指示を優先してください。</p>`;
+}
+
+/* ---------- 高度：国土地理院の標高タイルから、走った道筋の標高を出す（結果は端末に保存） ---------- */
+const KEY_ELEV='joglog.elev.v1';
+var elevCache=(()=>{try{return JSON.parse(localStorage.getItem(KEY_ELEV)||'{}')||{}}catch(e){return {}}})();
+const elevKey=r=>`${r.start}_${r.dist}`;
+function saveElev(r,p){
+  elevCache[elevKey(r)]=p?{step:p.step,v:p.v,up:p.up,down:p.down,max:p.max,min:p.min,src:p.src,at:Date.now()}:{none:1,at:Date.now()};
+  const ks=Object.keys(elevCache);if(ks.length>150)ks.sort((a,b)=>elevCache[a].at-elevCache[b].at).slice(0,ks.length-150).forEach(k=>delete elevCache[k]);
+  try{localStorage.setItem(KEY_ELEV,JSON.stringify(elevCache))}catch(e){}
+}
+async function loadDemTile(url){
+  const res=await fetch(url,{mode:'cors',credentials:'omit'});if(!res.ok)return null;
+  const bmp=await createImageBitmap(await res.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  const cv=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(256,256):Object.assign(document.createElement('canvas'),{width:256,height:256});
+  const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0);
+  return g.getImageData(0,0,256,256).data;
+}
+var elevBusy={};
+function elevFor(r){
+  const k=elevKey(r), c=elevCache[k];
+  if(c&&(!c.none||Date.now()-c.at<36e5))return Promise.resolve(c.none?null:c);   // 取れなかったときは1時間後に取り直す
+  if(!elevBusy[k])elevBusy[k]=window.JogElev.profile(r.pts,loadDemTile).then(p=>{saveElev(r,p);delete elevBusy[k];return p},()=>{delete elevBusy[k];return null});
+  return elevBusy[k];
+}
+function drawElev(cv,p,mark){
+  const v=p.v, dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+  const top=10,bottom=18,left=36,right=4,ph=h-top-bottom,pw=w-left-right;
+  const span=Math.max(10,p.max-p.min), st=span>200?100:span>80?40:span>30?20:span>12?5:2;
+  const lo=Math.floor((p.min-span*0.08)/st)*st, hi=Math.ceil((p.max+span*0.08)/st)*st;
+  const y=e=>top+ph-(e-lo)/(hi-lo)*ph, x=i=>left+pw*i/Math.max(1,v.length-1);
+  g.font='10px '+col('--mono');g.textBaseline='middle';g.fillStyle=col('--muted');g.strokeStyle=col('--line');g.lineWidth=1;g.textAlign='left';
+  for(let e=lo;e<=hi;e+=st){g.beginPath();g.moveTo(left,y(e));g.lineTo(w-right,y(e));g.stroke();g.fillText(e+'m',0,y(e))}
+  g.beginPath();g.moveTo(x(0),y(lo));v.forEach((e,i)=>g.lineTo(x(i),y(e)));g.lineTo(x(v.length-1),y(lo));g.closePath();
+  g.globalAlpha=0.25;g.fillStyle=col('--c-slow');g.fill();g.globalAlpha=1;
+  g.beginPath();v.forEach((e,i)=>i?g.lineTo(x(i),y(e)):g.moveTo(x(i),y(e)));g.strokeStyle=col('--c-slow');g.lineWidth=2;g.stroke();
+  const km=(v.length-1)*p.step/1000,ks=km>12?5:km>5?2:1;g.fillStyle=col('--muted');g.textAlign='center';
+  for(let k=ks;k<km;k+=ks)g.fillText(k+'km',left+pw*k/km,h-bottom/2);
+  if(mark!=null&&v[mark]!=null){g.strokeStyle=col('--fg');g.lineWidth=1;g.beginPath();g.moveTo(x(mark),top);g.lineTo(x(mark),top+ph);g.stroke();
+    g.fillStyle=col('--c-slow');g.beginPath();g.arc(x(mark),y(v[mark]),4.5,0,7);g.fill()}
+  return {left,pw};
+}
+function renderElev(r){
+  const box=$('dEleBox'), cv=$('dEle'), cap=$('dEleCap');
+  const ok=!ART&&window.JogElev&&r.pts&&r.pts.length>1&&!r.manual;
+  box.hidden=!ok;if(!ok)return;
+  cv.style.visibility='hidden';cap.textContent='標高を調べています…';
+  elevFor(r).then(p=>{
+    if(detailRec!==r)return;
+    if(!p){cv.style.visibility='hidden';cv.style.height='0';cap.textContent='標高データを取得できませんでした（日本国内のみ・電波が必要です）。';return}
+    cv.style.height='';cv.style.visibility='';
+    const base=`上り <b>+${p.up}</b>m・下り <b>−${p.down}</b>m・最高 ${Math.round(p.max)}m・最低 ${Math.round(p.min)}m`;
+    const st=drawElev(cv,p);cap.innerHTML=base;
+    const at=e=>{const b=cv.getBoundingClientRect();return Math.max(0,Math.min(p.v.length-1,Math.round((e.clientX-b.left-st.left)/st.pw*(p.v.length-1))))};
+    const show=e=>{const i=at(e);drawElev(cv,p,i);cap.innerHTML=`<b>${(i*p.step/1000).toFixed(1)}km</b> 地点：標高 <b>${p.v[i].toFixed(0)}m</b>`};
+    cv.onpointerdown=e=>{clearTimeout(cv._t);show(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+    cv.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')show(e)};
+    cv.onpointerup=cv.onpointercancel=()=>{clearTimeout(cv._t);cv._t=setTimeout(()=>{drawElev(cv,p);cap.innerHTML=base},1500)};
+    cv.onpointerleave=e=>{if(e.pointerType==='mouse'){drawElev(cv,p);cap.innerHTML=base}};
+    cv.setAttribute('aria-label',`高度のグラフ。上り合計 ${p.up}m、下り合計 ${p.down}m、最高 ${Math.round(p.max)}m、最低 ${Math.round(p.min)}m`);
+  });
+}
+
 function renderCoach(){
+  renderHealth();
   if(!$('coach')||!plan)return;
   const td=ymd(new Date()), today=parseYmd(td), tomorrow=addDays(today,1);
   const runs=history.filter(r=>r.dist>=500&&r.ms>0);
@@ -2458,7 +2583,10 @@ function renderDetail(){
   const d=new Date(r.start), t=recTitle(r), ref=detailRef(r);
   $('dTitle').textContent=`${mdw(d)}${t?' '+t:''}`;
   const tile=(k,v)=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
-  $('dStats').innerHTML=tile('距離',(r.dist/1000).toFixed(2))+tile('時間',fmtT(r.ms))+tile('平均',fmtP(r.ms,r.dist));
+  const kc=window.JogElev?JogElev.kcal(weightKg(),r.dist):null;
+  $('dStats').classList.toggle('four',kc!=null);
+  $('dStats').innerHTML=tile('距離',(r.dist/1000).toFixed(2))+tile('時間',fmtT(r.ms))+tile('平均',fmtP(r.ms,r.dist))+(kc!=null?tile('消費',kc+'<small style="font-size:11px">kcal</small>'):'');
+  renderElev(r);
   const sp=kmSplits(r), has=!!(sp&&sp.length>=2);
   const tAt=i=>ref.segs?(ref.segs.find(s=>i+0.5<s.b)||ref.segs[ref.segs.length-1]):ref;
   const cls=(p,i)=>{const g=tAt(i),df=p-g.pace;return df<-g.tol?'c-fast':df<=g.tol?'c-ok':df<60?'c-slow':'c-vslow'};
