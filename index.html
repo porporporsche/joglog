@@ -448,6 +448,61 @@ body.vm .meter{border-color:transparent}
 .hweeks i.ok{background:var(--accent)}
 #dEle{width:100%;height:150px;display:block;touch-action:pan-y;cursor:crosshair;background:transparent;border:0}
 .wrow{display:flex;align-items:center;gap:8px}.wrow input{width:6em}
+/* 楽しみ方 */
+.tfun{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px}
+.tfun .fi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.tfun .fi svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tfun .ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tfun .ft small{font-size:11px;color:var(--muted)}.tfun .ft b{font-size:15px}
+.tfun .fa{color:var(--muted);font-size:20px}
+.ftabs{margin:4px 0 12px}
+.fbody{display:flex;flex-direction:column;gap:12px}
+.fhero{text-align:center;display:flex;flex-direction:column;gap:4px;padding:6px 0}
+.fhero .fk{font-family:var(--mono);font-size:56px;font-weight:800;line-height:1}.fhero .fk small{font-size:20px;margin-left:4px}
+.fhero .fs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.fhi{color:var(--accent);font-weight:700;font-size:14px}
+.fbadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:8px}
+.fbadge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:1.35}
+.fbadge i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.fbadge i svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fbadge.warm i{border-color:var(--c-slow);background:color-mix(in srgb,var(--c-slow) 14%,transparent)}.fbadge.warm i svg{stroke:var(--c-slow)}
+.fbadge.cool i{border-color:var(--c-ok);background:color-mix(in srgb,var(--c-ok) 14%,transparent)}.fbadge.cool i svg{stroke:var(--c-ok)}
+.frows{display:flex;flex-direction:column;gap:8px;font-size:14px;margin-top:8px}.frows div{display:flex;justify-content:space-between;gap:8px}
+.frows .up{color:var(--accent);font-weight:700}.frows .dn{color:var(--c-slow);font-weight:700}
+.fchoice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.fchoice.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fchoice button{min-height:46px;padding:6px 4px;font-size:13px}.fchoice button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.fdots{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.fdots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);flex:1}
+.fdots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.fdots b{width:6px;height:6px;border-radius:50%;background:transparent}.fdots b.p1{background:var(--c-slow)}.fdots b.p2{background:var(--c-vslow)}
+.fbig{display:flex;align-items:center;gap:14px}.fbig .fn{font-family:var(--mono);font-size:44px;font-weight:800;color:var(--accent);line-height:1}
+.fbig h2{margin:0;font-size:20px;line-height:1.35}
+.fbars{display:flex;align-items:flex-end;gap:5px;height:96px;margin-top:10px}
+.fbars span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;font-size:10px;color:var(--muted);font-family:var(--mono)}
+.fbars i{width:100%;border-radius:4px;background:color-mix(in srgb,var(--accent) 45%,transparent);min-height:3px}.fbars i.ok{background:var(--accent)}.fbars i.rest{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);min-height:24px}
+.fheat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:10px}
+.fheat i{border-radius:3px;background:var(--line)}.fheat i.l1{background:color-mix(in srgb,var(--accent) 50%,transparent)}.fheat i.l2{background:var(--accent)}.fheat i.fu{background:transparent}
+.fmile{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fmile div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.fmile i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.fmile i.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.fmile small{color:var(--muted);font-size:12px}
+.fbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}.fbar i{display:block;height:100%;background:var(--accent)}
+.ftrack{position:relative;height:30px;margin:14px 4px 4px}
+.ftrack .ln{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--line)}
+.ftrack .dn{position:absolute;left:0;top:13px;height:4px;border-radius:2px;background:var(--accent)}
+.ftrack .st{position:absolute;top:11px;width:2px;height:8px;background:var(--muted);opacity:.6}
+.ftrack .me{position:absolute;top:6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-sizing:border-box}
+.ftrack .lb{position:absolute;top:-10px;font-size:10px;color:var(--muted);white-space:nowrap}
+.ftiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.ftiles>div{border:1px solid var(--line);border-radius:12px;padding:10px 4px}.ftiles small{display:block;font-size:11px;color:var(--muted)}.ftiles b{font-family:var(--mono);font-size:20px}.ftiles b small{display:inline;font-size:11px}
+.fstops{display:flex;flex-direction:column;margin-top:6px}
+.fstops div{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;min-height:34px;font-size:14px}
+.fstops i{width:10px;height:10px;border-radius:50%;background:var(--line);justify-self:center}.fstops .dn i{background:var(--accent)}.fstops .nx{font-weight:700}.fstops .nx i{background:transparent;border:2px solid var(--accent);box-sizing:border-box;width:12px;height:12px}
+.fstops small{color:var(--muted);font-family:var(--mono);font-size:12px}
+.fh1{margin:0;font-size:22px;line-height:1.4}.fsub{font-size:12px;color:var(--muted)}
+#fMap{height:300px;border-radius:12px;overflow:hidden}
+.fdirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.fdirs div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px}.fdirs div.sg{border-color:var(--c-slow)}
+.fdirs b{display:block;font-family:var(--mono);font-size:15px}
+#fGo{width:100%;padding:14px;font-size:15px;font-weight:700}
 .dstats .k{font-size:12px;color:var(--muted)} .dstats .v{font-family:var(--mono);font-size:24px;font-weight:700}
 .splits{position:relative;height:150px;display:flex;gap:3px;align-items:flex-start;padding-top:20px}
 .splits .ref{position:absolute;left:0;right:0;top:18px;border-top:2px dashed var(--accent)}
@@ -551,6 +606,7 @@ body.vm .meter{border-color:transparent}
     </div>
     <div class="note" id="artNote" hidden></div>
     <div class="tcourse" id="tCourse" hidden></div>
+    <button type="button" class="tfun" id="tFun" hidden></button>
     <div class="tbtns">
     <button type="button" class="askbtn" id="tRoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>コースを探す</button>
     <button type="button" class="askbtn" id="tAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Claudeに相談する</button>
@@ -561,6 +617,18 @@ body.vm .meter{border-color:transparent}
       <div class="rmap" id="tMap" aria-label="これまでに走ったコースの地図"></div>
       <div class="maptools"><button type="button" id="tmHere">現在地を表示</button><button type="button" id="tmRings" aria-pressed="true">距離の円を隠す</button></div>
     </section>
+  </div>
+
+  <div class="view" data-view="fun" hidden>
+    <div class="dhead">
+      <button type="button" class="navb" id="fBack" aria-label="今日に戻る">‹</button>
+      <b>楽しみ方</b>
+      <span class="navb" aria-hidden="true"></span>
+    </div>
+    <div class="seg ftabs" role="group" aria-label="楽しみ方を選ぶ">
+      <button type="button" data-fm="a" aria-pressed="true">ふりかえり</button><button type="button" data-fm="b" aria-pressed="false">つづける</button><button type="button" data-fm="c" aria-pressed="false">旅</button><button type="button" data-fm="d" aria-pressed="false">冒険</button>
+    </div>
+    <div class="fbody" id="fBody"></div>
   </div>
 
   <div class="view" data-view="route" hidden>
@@ -804,6 +872,7 @@ body.vm .meter{border-color:transparent}
 <script src="route-core.js"></script>
 <script src="route-api.js"></script>
 <script src="elev.js"></script>
+<script src="fun.js"></script>
 <script>
 (()=>{
 const KEY_H='joglog.history.v1', KEY_CUR='joglog.current.v1';
@@ -987,13 +1056,13 @@ function finish(){
   history.unshift(rec);
   if(!save(KEY_H,history)){history.shift();$('msg').textContent='記録を保存できませんでした。容量を空けてから、もう一度「終了して保存」を押してください。';render();return}
   del(KEY_CUR); run=null; stopWatch(); unlock(); render();
-  if(typeof openDetail==='function')openDetail(rec);
+  if(typeof openFun==='function')openFun('a',rec);else if(typeof openDetail==='function')openDetail(rec);   // 走り終えたら、まず「ふりかえり」
 }
 function discard(){run=null;del(KEY_CUR);stopWatch();unlock();render();if(typeof showView==='function'&&view==='meter')showView('today')}
 
 let askDiscard=false;
 let askFinish=false, askFinishT=0;
-const APP_VERSION='v28';   // sw.js の VERSION と合わせる
+const APP_VERSION='v29';   // sw.js の VERSION と合わせる
 let swUpdateReady=false;
 function applySwUpdate(){
   if(!swUpdateReady)return;
@@ -2495,6 +2564,7 @@ function renderToday(){
   const tg=getTarget(), tol=tg.tol||PACE_TOL;
   renderTodayMap();
   renderCourseChip();
+  if(typeof renderFunCard==='function')renderFunCard();
   $('tStartBtn').classList.toggle('quiet',!!plan&&left>=0&&(!x||x.type==='rest'));
   $('tStartSub').textContent=`目標 ${fmtPace(tg.pace-tol)}〜${fmtPace(tg.pace+tol)}/km は自動で設定されます`;
 }
@@ -2653,23 +2723,24 @@ if(run){if(run.state==='run'){startWatch();lock()}$('msg').textContent='前回�
 render();
 
 /* ---------- 下部タブで画面を切り替える ---------- */
-const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り',ask:'Claudeに相談',route:'コースを探す'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
+const VIEWS={today:'今日',meter:'走行中',plan:'メニュー',log:'記録',set:'設定',detail:'振り返り',ask:'Claudeに相談',route:'コースを探す',fun:'楽しみ方'}, VIEW_ALIAS={run:'today',coach:'log'}, KEY_VIEW='joglog.view.v1';
 function showView(v){
   v=VIEW_ALIAS[v]||v;if(!VIEWS[v])v='today';
   if(v==='today'&&run&&!ART)v='meter';        // 走っている間は「今日」＝走行中の画面
   if(ART&&(v==='meter'||v==='route'))v='today';
+  if(v!=='fun'&&typeof fMap!=='undefined'&&fMap){try{fMap.remove()}catch(e){}fMap=null}
   if(v==='detail'&&!detailRec)v='log';
   const changed=v!==view;view=v;
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
-  const tab={meter:'today',route:'today',detail:'log',ask:askFocus?'log':'today'}[v]||v;
+  const tab={meter:'today',route:'today',fun:'today',detail:'log',ask:askFocus?'log':'today'}[v]||v;
   document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===tab)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   $('viewTitle').textContent=VIEWS[v];
-  document.querySelector('header').hidden=v==='detail'||v==='ask'||v==='route';
+  document.querySelector('header').hidden=v==='detail'||v==='ask'||v==='route'||v==='fun';
   $('gpsChip').hidden=ART||(v!=='today'&&v!=='meter');
   document.body.classList.toggle('vm',v==='meter');
   const dockOn=!ART&&v==='meter';$('dock').hidden=!dockOn;document.body.classList.toggle('dock-on',dockOn);
   if(dockOn)dockShow();else{clearTimeout(dockT);$('dock').classList.remove('collapsed');document.querySelector('.tabbar').classList.remove('collapsed')}
-  try{if(v!=='detail'&&v!=='ask'&&v!=='route')localStorage.setItem(KEY_VIEW,v)}catch(e){}
+  try{if(v!=='detail'&&v!=='ask'&&v!=='route'&&v!=='fun')localStorage.setItem(KEY_VIEW,v)}catch(e){}
   try{window.history.replaceState(null,'','#'+v)}catch(e){}  // history はこのアプリでは走行記録の名前なので window. を付ける
   if(changed)window.scrollTo(0,0);
   // 隠れていた間は大きさが0なので、表示してから描き直す
@@ -2679,6 +2750,7 @@ function showView(v){
   if(v==='log')renderCoach();
   if(v==='detail')renderDetail();
   if(v==='route')renderRoute();
+  if(v==='fun')renderFun();
   if(v==='set'&&changed)fillPlanForm();
 }
 /* 走行中の画面は横スワイプで ペース／区間とラップ／地図 を切り替える */
@@ -2751,6 +2823,172 @@ $('tmHere').onclick=()=>{
     tMap.setView(ll,Math.max(tMap.getZoom(),15))},
     ()=>{$('tmHere').disabled=false;toast('現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 };
+
+/* ---------- 楽しみ方：ふりかえり・つづける・旅・冒険（計算は fun.js） ---------- */
+var routePreset=null, fMap=null, fRec=null, fTemp=null;  // fTemp：走り終えた直後だけ一時的に出す楽しみ方（選択は変えない）
+var KEY_FUN='joglog.fun.v1', KEY_MOOD='joglog.mood.v1', KEY_RESTWK='joglog.restwk.v1';  // 初期化の順番に左右されないよう var と function で
+function ldJ(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function svJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function funMode(){const m=ldJ(KEY_FUN,'b');return 'abcd'.includes(m)?m:'b'}
+function restWeeks(){return ldJ(KEY_RESTWK,[])}
+
+function ficon(k){
+  const FICON={
+  best:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
+  longest:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  climb:'<path d="M3 20l6-10 4 6 3-4 5 8z"/>',
+  even:'<path d="M3 12h4l2-4 4 8 2-4h6"/>',
+  w120:'<path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/>',
+  streak:'<path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 11.5c0-1.5.7-2.6 1.5-3.5.3 1.5 1 2.3 2 2.5C11 8 11.5 5 12 3z"/><path d="M6 15a6 6 0 0 0 12 0"/>',
+  a:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+  b:'<path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 11.5c0-1.5.7-2.6 1.5-3.5.3 1.5 1 2.3 2 2.5C11 8 11.5 5 12 3z"/><path d="M6 15a6 6 0 0 0 12 0"/>',
+  c:'<path d="M3 18l5-9 4 6 3-4 6 7z"/><path d="M3 21h18"/>',
+  d:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
+};
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${FICON[k]||FICON.a}</svg>`}
+function openFun(m,rec){fTemp=rec&&m?m:null;if(m&&!rec)svJ(KEY_FUN,m);fRec=rec||null;showView('fun')}
+$('fBack').onclick=()=>showView('today');
+document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fTemp=null;svJ(KEY_FUN,b.dataset.fm);renderFun();renderFunCard()});
+$('tFun').onclick=()=>{fRec=null;openFun()};
+function runsAll(){return history.filter(r=>r.dist>=500&&r.ms>0)}
+function lastRun(){return runsAll().sort((a,b)=>b.start-a.start)[0]||null}
+
+function renderFunCard(){
+  const el=$('tFun');if(!el)return;
+  const F=window.JogFun;if(ART||!F||!runsAll().length){el.hidden=true;return}
+  const m=funMode(), now=Date.now();let k='',t='';
+  if(m==='a'){const r=lastRun(), b=F.badges(r,history,{restWeeks:restWeeks()});k='ふりかえり';t=`前回 ${(r.dist/1000).toFixed(1)}km`+(b.length?`・バッジ ${b.length}個`:'')}
+  if(m==='b'){const s=F.streak(history,now,restWeeks());k='つづける';t=s.weeks?`${s.weeks}週つづけて走っています`:'今週から、つづけていきましょう'}
+  if(m==='c'){const j=F.journey(history.reduce((a,r)=>a+r.dist,0)/1000);k='東海道の旅';t=`${j.next.name}まで あと ${j.remain.toFixed(1)}km`}
+  if(m==='d'){const e=F.explore(history,now);k='街を冒険';t=e?`まだ走っていない方向：${e.suggest.dir}`:'走るとマスが塗られていきます'}
+  el.hidden=false;
+  el.innerHTML=`<span class="fi">${ficon(m)}</span><span class="ft"><small>楽しみ方・${k}</small><b>${esc(t)}</b></span><span class="fa" aria-hidden="true">›</span>`;
+  el.setAttribute('aria-label',`楽しみ方を開く。${k}：${t}`);
+}
+
+function renderFun(){
+  const F=window.JogFun, m=fTemp||funMode(), body=$('fBody');
+  document.querySelectorAll('[data-fm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fm===m)));
+  if(fMap&&m!=='d'){try{fMap.remove()}catch(e){}fMap=null}
+  if(!F){body.innerHTML='<p class="hint">読み込み中です。</p>';return}
+  if(!runsAll().length){body.innerHTML='<section class="meter"><p class="hint">走った記録ができると、ここが楽しくなります。</p></section>';return}
+  ({a:funA,b:funB,c:funC,d:funD})[m](F,body);
+}
+
+/* 案A ふりかえり：その日のバッジ、前回との比較、気分と痛み */
+const MOODS=['きつい','ふつう','楽しい','最高'], PAINS=['なし','少し','痛い'];
+function funA(F,body){
+  const r=(fRec&&history.includes(fRec))?fRec:lastRun();
+  const sp=kmSplits(r)||[], c=F.compare(r,history,sp), ev=elevCache[elevKey(r)];
+  const b=F.badges(r,history,{splits:sp,elevUp:ev&&!ev.none?ev.up:0,restWeeks:restWeeks()});
+  const kc=window.JogElev?JogElev.kcal(weightKg(),r.dist):null, mood=ldJ(KEY_MOOD,{})[r.start]||{};
+  const sec=(t)=>`<section class="meter">${t}</section>`;
+  let h=`<div class="fhero"><div class="fhi">${mdw(new Date(r.start))}　おつかれさまでした</div>`+
+    `<div class="fk">${(r.dist/1000).toFixed(2)}<small>km</small></div>`+
+    `<div class="fs"><span>${fmtT(r.ms)}</span><span>${fmtPace(r.ms/r.dist)}/km</span>${kc!=null?`<span>${kc} kcal</span>`:''}${ev&&!ev.none?`<span>上り ${ev.up}m</span>`:''}</div></div>`;
+  h+=sec(`<div class="mtitle">今日もらったもの</div>`+(b.length?`<div class="fbadges">${b.map(x=>`<div class="fbadge ${x.kind}"><i>${ficon(x.id)}</i><span>${esc(x.title)}<br>${esc(x.sub)}</span></div>`).join('')}</div>`:
+    `<p class="hint">今回のバッジはありません。走った記録が増えるほど、もらえるものが増えます。</p>`));
+  if(c.prev){
+    const pd=c.paceDiff, dd=c.distDiff;
+    h+=sec(`<div class="planhead"><div class="mtitle">前回の自分と比べると</div><div class="count">${mdw(new Date(c.prev.start))} ${(c.prev.dist/1000).toFixed(1)}km</div></div><div class="frows">`+
+      `<div><span>平均ペース</span><span class="${pd<=0?'up':'dn'}">${pd===0?'同じ':`${fmtDiff(Math.abs(pd))} ${pd<0?'速い':'遅い'}`}</span></div>`+
+      `<div><span>走った距離</span><span class="${dd>=0?'up':'dn'}">${dd>=0?'+':'−'}${(Math.abs(dd)/1000).toFixed(1)} km</span></div>`+
+      (c.fade!=null?`<div><span>後半のペース</span><span class="${c.fade<=10?'up':'dn'}">${c.fade<=-5?`前半より ${fmtDiff(-c.fade)} 速い`:c.fade<=10?'落ちずに走れた':`前半より ${fmtDiff(c.fade)} 遅い`}</span></div>`:'')+`</div>`);
+  }
+  const chips=(list,key,val,cls)=>`<div class="fchoice ${cls||''}">${list.map((t,i)=>`<button type="button" data-k="${key}" data-v="${i}" aria-pressed="${val===i}">${t}</button>`).join('')}</div>`;
+  const hist=runsAll().sort((a,b)=>a.start-b.start).slice(-10), mm=ldJ(KEY_MOOD,{});
+  const MC=['var(--c-vslow)','var(--muted)','var(--accent)','var(--c-ok)'];
+  h+=sec(`<div class="mtitle">今日の気分は？</div>${chips(MOODS,'mood',mood.mood)}<div class="mtitle" style="margin-top:12px">脚の痛み</div>${chips(PAINS,'pain',mood.pain,'three')}`+
+    `<div class="fdots" aria-label="最近10回の気分と痛み">${hist.map(x=>{const v=mm[x.start]||{};const d=new Date(x.start);
+      return `<span><b class="${v.pain>0?'p'+v.pain:''}"></b><i style="${v.mood!=null?'background:'+MC[v.mood]:''}"></i>${d.getMonth()+1}/${d.getDate()}</span>`}).join('')}</div>`+
+    `<p class="hint">上の点は痛み（オレンジ＝少し・濃い＝痛い）、丸は気分（緑＝楽しい・青＝最高・赤＝きつい）。最近10回分です。</p>`);
+  h+=`<div class="btns"><button type="button" id="fShare">記録を共有</button><button type="button" class="primary" id="fDetail">くわしい振り返り</button></div>`;
+  body.innerHTML=h;
+  body.querySelectorAll('.fchoice button').forEach(bt=>bt.onclick=()=>{const all=ldJ(KEY_MOOD,{}), v=all[r.start]||{}, k=bt.dataset.k, n=+bt.dataset.v;
+    v[k]=v[k]===n?undefined:n;all[r.start]=v;svJ(KEY_MOOD,all);renderFun()});
+  $('fDetail').onclick=()=>openDetail(r);
+  $('fShare').onclick=async()=>{const t=`${mdw(new Date(r.start))} ${(r.dist/1000).toFixed(2)}km を ${fmtT(r.ms)}（${fmtPace(r.ms/r.dist)}/km）で走りました`+(b.length?`。${b.map(x=>x.title+x.sub).join('・')}`:'')+' #ジョグログ';
+    try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(t);toast('記録の文をコピーしました')}catch(e){toast('共有できませんでした')}};
+  // 坂のバッジ用に標高がまだなら調べて、出たら描き直す
+  if(!ev&&!ART&&window.JogElev&&r.pts&&r.pts.length>1)elevFor(r).then(p=>{if(p&&view==='fun'&&(fTemp||funMode())==='a')renderFun()});
+}
+
+/* 案B つづける：連続週、週ごと、走った日、次の小さな目標 */
+function funB(F,body){
+  const now=Date.now(), rw=restWeeks(), st=F.streak(history,now,rw), ws=F.weekly(history,now,10,rw);
+  const mx=Math.max(5,...ws.map(w=>w.km));
+  const curKey=ws[ws.length-1].key, ms=F.milestones(history,now,{raceKm:plan?raceKm(plan.settings):null});
+  const left=plan?daysBetween(parseYmd(ymd(new Date())),parseYmd(plan.settings.race)):null;
+  // 走った日（13週、月曜はじまり）
+  const byDay={};runsAll().forEach(r=>{const k=ymd(new Date(r.start));byDay[k]=(byDay[k]||0)+r.dist/1000});
+  const mon0=new Date(F.weekStart(now));mon0.setDate(mon0.getDate()-7*12);
+  let cells='';for(let i=0;i<91;i++){const d=new Date(mon0);d.setDate(d.getDate()+i);const k=ymd(d),km=byDay[k]||0;
+    cells+=`<i class="${d.getTime()>now?'fu':km>=5?'l2':km>0?'l1':''}" title="${d.getMonth()+1}/${d.getDate()} ${km?km.toFixed(1)+'km':''}"></i>`}
+  const tot=runsAll().filter(r=>r.start>=mon0.getTime()).reduce((a,r)=>a+r.dist,0)/1000;
+  body.innerHTML=
+    `<section class="meter"><div class="fbig"><span class="fn">${st.weeks}</span><div><h2>週つづけて走っています</h2><div class="fsub">週に1回でも走れば、つながります${st.thisWeekDone?'':'（今週はまだ）'}</div></div></div></section>`+
+    `<section class="meter"><div class="planhead"><div class="mtitle">週ごとの距離（km）</div><div class="count">濃い色＝週120分に届いた週</div></div>`+
+    `<div class="fbars">${ws.map(w=>`<span title="${w.key}">${w.km?w.km.toFixed(0):''}<i class="${w.rest&&!w.runs?'rest':w.ok120?'ok':''}" style="height:${w.rest&&!w.runs?'':Math.round(w.km/mx*72)+'px'}"></i></span>`).join('')}</div>`+
+    (st.thisWeekDone&&!st.thisWeekRest?'':`<button type="button" id="fRest" style="margin-top:10px;width:100%">${st.thisWeekRest?'今週の「休養の週」を取り消す':'今週は休養の週にする（連続は途切れません）'}</button>`)+`</section>`+
+    `<section class="meter"><div class="planhead"><div class="mtitle">走った日</div><div class="count">直近13週・${tot.toFixed(1)}km</div></div><div class="fheat" aria-label="直近13週の走った日">${cells}</div>`+
+    `<div class="slegend" style="margin-top:8px"><span><i style="background:var(--line)"></i>休み</span><span><i style="background:color-mix(in srgb,var(--accent) 50%,transparent)"></i>5km未満</span><span><i style="background:var(--accent)"></i>5km以上</span></div></section>`+
+    `<section class="meter"><div class="planhead"><div class="mtitle">次の小さな目標</div><div class="count">${left!=null&&left>0?`大会まで あと${left}日`:''}</div></div><div class="fmile">`+
+    ms.map(x=>`<div><i class="${x.done?'ok':''}">${x.done?'✓':''}</i><span>${esc(x.label)}<br><small>いま ${x.unit==='週'?x.now+'週':x.now.toFixed(1)+'km'}</small></span><small>${x.done?'達成':x.unit==='週'?`あと${x.goal-x.now}週`:`あと${Math.max(0,x.goal-x.now).toFixed(1)}km`}</small></div>`).join('')+`</div></section>`;
+  if($('fRest'))$('fRest').onclick=()=>{const a=restWeeks(), i=a.indexOf(curKey);if(i>=0)a.splice(i,1);else a.push(curKey);svJ(KEY_RESTWK,a);renderFun();renderFunCard()};
+}
+
+/* 案C 東海道を走る旅：これまでの合計距離で日本橋から京都へ */
+function funC(F,body){
+  const tot=history.reduce((a,r)=>a+r.dist,0)/1000, j=F.journey(tot), T=F.TOKAIDO, K=F.TOKAIDO_KM;
+  const shuku=t=>t.no>=54?esc(t.name):t.name==='原'?'原宿（沼津）':esc(t.name)+'宿';   // 「原宿」は東京の原宿と紛らわしいので地名を添える
+  const pos=j.km/K*100, i0=Math.max(0,j.prev.no-2), list=T.slice(i0,Math.min(T.length,j.prev.no+4));
+  body.innerHTML=
+    `<section class="meter"><div class="fsub" style="color:var(--c-slow);font-weight:700">東海道五十三次　日本橋 → 京都 三条大橋${j.lap>1?`（${j.lap}周目）`:''}</div>`+
+    `<h2 class="fh1">${j.prev.no===0?'日本橋を出発しました':`いま、${shuku(j.prev)}と<br>${shuku(j.next)}のあいだ`}</h2>`+
+    `<div class="ftrack" aria-label="東海道の進み具合 ${pos.toFixed(0)}%"><span class="ln"></span><span class="dn" style="width:${pos}%"></span>`+
+    T.map(t=>`<span class="st" style="left:${t[1]/K*100}%"></span>`).join('')+
+    `<span class="lb" style="left:0">日本橋</span><span class="lb" style="right:0">京都</span><span class="me" style="left:${pos}%"></span></div></section>`+
+    `<div class="ftiles"><div><small>進んだ距離</small><b>${j.km.toFixed(1)}<small>km</small></b></div><div><small>通った宿場</small><b>${Math.min(53,j.passed)}<small>/53</small></b></div><div><small>京都まで</small><b>約${Math.round(j.toKyoto)}<small>km</small></b></div></div>`+
+    `<section class="meter"><div class="planhead"><div class="mtitle">次は ${esc(j.next.name)}</div><div class="count" style="color:var(--accent);font-weight:700">あと ${j.remain.toFixed(1)}km</div></div>`+
+    `<div class="fbar"><i style="width:${Math.round(j.frac*100)}%"></i></div>`+
+    (j.next.note?`<p class="hint" style="font-size:13px">${esc(j.next.note)}</p>`:'')+
+    `<div class="fstops">${list.map((t,k)=>{const n=i0+k, cls=n<=j.prev.no?'dn':n===j.next.no?'nx':'';
+      return `<div class="${cls}"><i></i><span>${n===0||n===54?'':n+' '}${esc(t[0])}</span><small>約${t[1]}km</small></div>`}).join('')}</div></section>`+
+    `<p class="hint">これまで走った距離の合計で進みます。宿場の距離はおおよその値です。京都に着いたら、また日本橋から2周目が始まります。</p>`;
+}
+
+/* 案D 街を冒険する：100mのマスを塗りつぶす。走っていない方向へのコースをすすめる */
+function funD(F,body){
+  const e=F.explore(history,Date.now());
+  if(!e){body.innerHTML='<section class="meter"><p class="hint">GPSで記録した道がまだありません。</p></section>';return}
+  const pct=x=>Math.round(x*100);
+  body.innerHTML=
+    `<section class="meter"><h2 class="fh1">走った道で、<br>あなたの街を塗りつぶそう</h2><div id="fMap" aria-label="走ったマスの地図"></div>`+
+    `<div class="slegend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>走ったマス（100m）</span><span><i style="background:#c0392b"></i>家（よく出発する場所）</span><span><i style="background:var(--c-slow)"></i>おすすめの方向</span></div></section>`+
+    `<div class="ftiles"><div><small>走ったマス</small><b>${e.cells}</b></div><div><small>家から3km以内</small><b>${pct(e.nearRatio)}<small>%</small></b></div><div><small>今月はじめて</small><b>+${e.newMonth}</b></div></div>`+
+    `<section class="meter"><div class="mtitle">家のまわり（0.5〜2.5km）の方向ごと</div><div class="fdirs">`+
+    e.dirs.map(d=>`<div class="${d.dir===e.suggest.dir?'sg':''}">${d.dir}<b>${pct(d.ratio)}%</b></div>`).join('')+`</div>`+
+    `<p class="hint">いちばん走っていないのは<b>${e.suggest.dir}</b>の方向です。</p>`+
+    `<button type="button" class="primary" id="fGo">${e.suggest.dir}の方へ、まだ走っていない道のコースを探す</button></section>`;
+  $('fGo').onclick=()=>{routePreset={home:e.home,via:e.suggest.via,msg:`${e.suggest.dir}の方向に中継地点を置きました。距離を決めて「コースを探す」を押してください。`};showView('route')};
+  const draw=()=>{
+    if(!window.L||!$('fMap'))return;
+    if(fMap){try{fMap.remove()}catch(x){}fMap=null}
+    fMap=L.map($('fMap'),{maxZoom:18,scrollWheelZoom:false});addTiles(fMap,()=>{});
+    const ref=e.home[0], dLat=F.CELL/111320/2, dLng=F.CELL/(111320*Math.cos(ref*Math.PI/180))/2;
+    const r=L.canvas({padding:0.2}), now=new Date(), m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+    Object.keys(e.map).forEach(k=>{const c=F.cellCenter(k,ref);
+      L.rectangle([[c[0]-dLat,c[1]-dLng],[c[0]+dLat,c[1]+dLng]],{renderer:r,stroke:false,fillColor:e.map[k]>=m0?'#2fb6e8':accent(),fillOpacity:.55,interactive:false}).addTo(fMap)});
+    L.circle(e.home,{radius:2500,color:'#888',weight:1,fill:false,dashArray:'4 6',interactive:false}).addTo(fMap);
+    L.polyline([e.home,e.suggest.via],{color:'#e0a060',weight:4,dashArray:'2 8',interactive:false}).addTo(fMap);
+    L.circleMarker(e.suggest.via,{radius:7,color:'#fff',weight:2,fillColor:'#e0a060',fillOpacity:1}).addTo(fMap);
+    L.circleMarker(e.home,{radius:7,color:'#fff',weight:2,fillColor:'#c0392b',fillOpacity:1}).addTo(fMap);
+    fMap.fitBounds(L.latLng(e.home).toBounds(5600));
+  };
+  if(window.L&&mapReady)setTimeout(draw,0);
+  else if(!ART)loadLeaflet().then(()=>{mapReady=true;if(view==='fun'&&(fTemp||funMode())==='d')draw()}).catch(()=>{$('fMap').innerHTML='<p class="hint" style="padding:12px">地図を読み込めませんでした。</p>'});
+}
 
 /* ---------- コースを探す：スタートとゴールを地図で置き、走りやすい候補を点数つきで並べる（route-core.js・route-api.js） ---------- */
 let rVias=[],rViaMode=false,rDoneMsg=false;   // 中継地点のピン（置いた順）
@@ -2872,6 +3110,12 @@ async function renderRoute(){
     else if(home){rMap.setView([home[0],home[1]],15)}
     else rMap.setView([35.6812,139.7671],13);
     if(home)rSet('s',[home[0],home[1]]);
+  }
+  if(routePreset){  // 「冒険」から：家をS、まだ走っていない方向に中継地点を置いて周回
+    const p=routePreset;routePreset=null;
+    rClearVias();rViaMode=false;if(rGoalM){rGoalM.remove();rGoalM=null}rLoop=true;rRes=null;
+    rSet('s',p.home);rAddVia(p.via);rMap.fitBounds(L.latLngBounds([p.home,p.via]),{padding:[50,50]});
+    $('rStatus').textContent=p.msg||'';
   }
   setTimeout(()=>rMap.invalidateSize(),0);
   rRender();
